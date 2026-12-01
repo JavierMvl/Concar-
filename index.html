@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CONCAR-WEB Pro - Sistema Contable Completo Multiempresa</title>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #2b6cb0;
+            --accent: #edf2f7;
+            --text: #2d3748;
+            --success: #38a169;
+            --error: #e53e3e;
+        }
+        :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+        html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #f7fafc; color: var(--text); padding-bottom: 3rem; }
+        header { background-color: var(--primary); color: white; padding: 0.9rem; text-align: center; }
+        header h1 { margin: 0; font-size: 1.3rem; }
+        header p { margin: 0.2rem 0 0; font-size: 0.8rem; opacity: 0.9; }
+        .empresa-bar { background-color: #0f2544; color: white; padding: 0.45rem 0.8rem; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; }
+        .empresa-bar select { width: auto; min-width: 210px; padding: 0.3rem 0.5rem; font-size: 0.82rem; font-weight: bold; background: white; color: var(--primary); border: none; border-radius: 4px; }
+        .nav-tabs { background-color: var(--secondary); display: flex; justify-content: space-around; padding: 0.4rem; flex-wrap: wrap; gap: 4px; }
+        .nav-tabs button { background: none; border: none; color: white; font-weight: bold; cursor: pointer; padding: 0.45rem 0.55rem; font-size: 0.76rem; border-radius: 4px; }
+        .nav-tabs button.active { background-color: rgba(255,255,255,0.25); border-bottom: 2px solid white; }
+        .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.6rem; }
+        .sub-tabs button { background: #e2e8f0; color: var(--primary); border: none; padding: 0.45rem 0.7rem; border-radius: 4px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+        .sub-tabs button.active { background: var(--primary); color: white; }
+        .container { padding: 1rem; max-width: 1050px; margin: auto; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-top: 0.8rem; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.78rem; }
+        th, td { border: 1px solid #cbd5e0; padding: 0.45rem; text-align: left; }
+        th { background-color: #edf2f7; font-weight: bold; }
+        .num { text-align: right; font-family: monospace; white-space: nowrap; }
+        .form-group { margin-bottom: 0.8rem; }
+        label { display: block; margin-bottom: 0.3rem; font-weight: bold; font-size: 0.85rem; }
+        input, select { width: 100%; padding: 0.55rem; border: 1px solid #cbd5e0; border-radius: 4px; box-sizing: border-box; font-size: 0.88rem; }
+        .btn { background-color: var(--primary); color: white; border: none; padding: 0.7rem 1.2rem; border-radius: 4px; cursor: pointer; font-size: 0.92rem; font-weight: bold; width: 100%; margin-top: 0.6rem; }
+        .btn-sm { padding: 0.45rem 0.8rem; font-size: 0.8rem; width: auto; margin-top: 0.4rem; }
+        .btn-del { background-color: var(--error); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.72rem; font-weight: bold; }
+        .btn-edit { background-color: var(--secondary); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.72rem; font-weight: bold; margin-right: 4px; }
+        .btn-use { background-color: var(--success); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.72rem; font-weight: bold; margin-right: 4px; }
+        .btn-excel { background-color: #217346; }
+        .btn-cierre { background-color: #c53030; }
+        .btn-abrir { background-color: #2b6cb0; }
+        .btn-ple { background-color: #2f855a; margin-bottom: 0.5rem; }
+        .btn-backup { background-color: #4a5568; }
+        .alert { padding: 0.8rem; margin-top: 0.8rem; border-radius: 4px; font-weight: bold; text-align: center; font-size: 0.85rem; }
+        .alert-error { background-color: #fed7d7; color: #c53030; }
+        .alert-success { background-color: #c6f6d5; color: #22543d; }
+        .total-row { font-weight: bold; background-color: #edf2f7; }
+        .card { border: 1px solid #cbd5e0; border-radius: 6px; padding: 0.8rem; margin-top: 0.8rem; background: #fcfcfc; }
+        .summary-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 0.8rem; }
+        .summary-box { flex: 1; min-width: 120px; background: #ebf8ff; border: 1px solid #bee3f8; padding: 0.6rem; border-radius: 6px; text-align: center; }
+        .summary-box span { display: block; font-size: 0.75rem; color: #2c5282; }
+        .summary-box strong { font-size: 1rem; color: #1a365d; }
+        .badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold; background: #e2e8f0; color: var(--primary); margin-bottom: 0.5rem; }
+        .badge-active { background: #c6f6d5; color: #22543d; padding: 0.2rem 0.45rem; border-radius: 4px; font-size: 0.72rem; font-weight: bold; }
+        .badge-lock { background: #fed7d7; color: #9b2c2c; padding: 0.2rem 0.45rem; border-radius: 4px; font-size: 0.72rem; font-weight: bold; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>CONCAR-WEB Pro (Sistema Contable Completo)</h1>
+    <p id="headerSub">Sistema Contable Peruano - PCGE, EE.FF., Libros SUNAT & PLE</p>
+</header>
+
+<div class="empresa-bar">
+    <span><strong>Empresa Activa:</strong></span>
+    <select id="activeEmpresaSelect" onchange="cambiarEmpresa(this.value)"></select>
+</div>
+
+<div class="nav-tabs">
+    <button id="tab-empresa" class="active" onclick="switchMain('empresa')">1. Empresa</button>
+    <button id="tab-cv" onclick="switchMain('cv')">Compras/Ventas</button>
+    <button id="tab-vouchers" onclick="switchMain('vouchers')">Comprobantes</button>
+    <button id="tab-planilla" onclick="switchMain('planilla')">Planilla</button>
+    <button id="tab-activos" onclick="switchMain('activos')">Activos Fijos</button>
+    <button id="tab-kardex" onclick="switchMain('kardex')">Kardex</button>
+    <button id="tab-libros" onclick="switchMain('libros')">Libros SUNAT</button>
+    <button id="tab-eeff" onclick="switchMain('eeff')">EE.FF.</button>
+    <button id="tab-ple" onclick="switchMain('ple')">PLE SUNAT</button>
+    <button id="tab-extra" onclick="switchMain('extra')">Extras</button>
+</div>
+
+<!-- 1. EMPRESA -->
+<div class="container" id="main-empresa">
+    <div class="sub-tabs">
+        <button class="active" onclick="switchSub('empresa','config',this)">Configuración y Empresas</button>
+        <button onclick="switchSub('empresa','cuentas',this)">Plan de Cuentas</button>
+        <button onclick="switchSub('empresa','anexos',this)">Anexos</button>
+        <button onclick="switchSub('empresa','tc',this)">Tipo de Cambio</button>
+        <button onclick="switchSub('empresa','cc',this)">Centros de Costo</button>
+        <button onclick="switchSub('empresa','bk',this)">Cuentas Bancarias</button>
+    </div>
+
+    <div id="sub-empresa-config" class="sub-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3 id="empFormTitle" style="margin:0;">Datos de la Empresa Activa</h3>
+            <button class="btn btn-sm" style="margin:0; background:#2f855a;" onclick="prepararNuevaEmpresa()">+ Nueva Empresa</button>
+        </div>
+        <input type="hidden" id="editEmpresaId">
+        <div class="form-group" style="margin-top:0.8rem;"><label>Razón Social:</label><input type="text" id="empresaNombre" placeholder="Ej. MI EMPRESA S.A.C."></div>
+        <div class="grid-2">
+            <div class="form-group"><label>RUC:</label><input type="text" id="empresaRuc" maxlength="11" placeholder="20100000001"></div>
+            <div class="form-group"><label>Ejercicio Fiscal:</label><input type="number" id="ejercicioFiscal" value="2026"></div>
+        </div>
+        <div class="form-group">
+            <label>Plan Contable:</label>
+            <select id="planContableSelect" onchange="actualizarPlanContable()">
+                <option value="2019">PCGE 2019 (Vigente)</option>
+                <option value="2026">PCGE 2026 (Res. 002-2026-EF/30)</option>
+            </select>
+        </div>
+        <div class="grid-2">
+            <button class="btn" id="btnGuardarEmp" onclick="guardarConfiguracion()">Guardar Cambios</button>
+            <button class="btn" id="btnCancelarEmp" style="display:none; background:#718096;" onclick="cancelarEdicionEmpresa()">Cancelar</button>
+        </div>
+        <div id="configMsg" class="alert" style="display:none;"></div>
+
+        <div class="card">
+            <h4 style="margin:0 0 0.5rem 0;">Mis Empresas Registradas (Datos Separados)</h4>
+            <table id="empresasListTable">
+                <thead><tr><th>Razón Social</th><th>RUC</th><th>Año</th><th>Estado / Acciones</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h4 style="margin:0 0 0.4rem 0;">Respaldo de Base de Datos (JSON)</h4>
+            <p style="font-size:0.8rem; color:#555; margin:0 0 0.6rem 0;">Guarda una copia de seguridad de todas tus empresas o restaura un respaldo anterior.</p>
+            <div class="grid-2">
+                <button class="btn btn-backup" style="margin-top:0; font-size:0.84rem;" onclick="exportarJSON()">⬇️ Exportar JSON</button>
+                <button class="btn btn-abrir" style="margin-top:0; font-size:0.84rem;" onclick="document.getElementById('importJsonInput').click()">⬆️ Importar JSON</button>
+            </div>
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" onchange="importarJSON(event)">
+            <div id="backupMsg" class="alert" style="display:none;"></div>
+        </div>
+    </div>
+
+    <div id="sub-empresa-cuentas" class="sub-panel" style="display:none;">
+        <h3>Plan de Cuentas PCGE (Elementos 1 al 9)</h3>
+        <span class="badge" id="planBadge">PCGE 2019</span>
+        <div class="card" style="margin-top:0.4rem;">
+            <h4 id="ctaFormTitle" style="margin:0 0 0.6rem 0;">Crear Nueva Cuenta</h4>
+            <form id="cuentaForm" onsubmit="guardarCuenta(event)">
+                <input type="hidden" id="editCuentaOriginal">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Código (Elem. 1 al 9):</label>
+                        <input type="text" id="ctaCodigo" required placeholder="Ej. 10413" pattern="[1-9][0-9]{1,7}">
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción:</label>
+                        <input type="text" id="ctaDescripcion" required placeholder="Ej. Banco BCP Cuenta Corriente">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <button type="submit" class="btn" id="btnGuardarCta" style="margin-top:0;">Guardar Cuenta</button>
+                    <button type="button" class="btn" id="btnCancelarCta" style="margin-top:0; display:none; background:#718096;" onclick="cancelarEdicionCuenta()">Cancelar</button>
+                </div>
+                <div id="ctaMsg" class="alert" style="display:none;"></div>
+            </form>
+        </div>
+
+        <div class="grid-2" style="margin-top:0.8rem;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label>Filtrar por Elemento:</label>
+                <select id="filtroElementoCta" onchange="renderPlanCuentas()">
+                    <option value="">Todos los Elementos (1 al 9)</option>
+                    <option value="1">Elemento 1 - Activo Disponible y Exigible</option>
+                    <option value="2">Elemento 2 - Activo Realizable</option>
+                    <option value="3">Elemento 3 - Activo Inmovilizado</option>
+                    <option value="4">Elemento 4 - Pasivo</option>
+                    <option value="5">Elemento 5 - Patrimonio Neto</option>
+                    <option value="6">Elemento 6 - Gastos por Naturaleza</option>
+                    <option value="7">Elemento 7 - Ingresos</option>
+                    <option value="8">Elemento 8 - Saldos Intermediarios</option>
+                    <option value="9">Elemento 9 - Contabilidad Analítica</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>Buscar cuenta:</label>
+                <input type="text" id="buscarCuentaInput" placeholder="Código o nombre..." oninput="renderPlanCuentas()">
+            </div>
+        </div>
+        <table id="cuentasTable">
+            <thead><tr><th>Código</th><th>Descripción</th><th>Elem.</th><th>Acciones</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="sub-empresa-anexos" class="sub-panel" style="display:none;">
+        <h3>Maestro de Anexos (Clientes, Proveedores, Trabajadores, Varios)</h3>
+        <input type="hidden" id="anxEditDoc">
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Tipo de Anexo:</label>
+                <select id="anxTipo">
+                    <option value="P">P - Proveedor</option>
+                    <option value="C">C - Cliente</option>
+                    <option value="T">T - Trabajador</option>
+                    <option value="B">B - Banco</option>
+                    <option value="V">V - Varios</option>
+                </select>
+            </div>
+            <div class="form-group"><label>RUC / DNI:</label><input type="text" id="anxDoc" maxlength="11" placeholder="20100000001"></div>
+        </div>
+        <div class="form-group"><label>Razón Social / Nombre:</label><input type="text" id="anxNombre" placeholder="Ej. DISTRIBUIDORA NORTE S.A.C."></div>
+        <div class="grid-2">
+            <button class="btn" onclick="guardarAnexo()">Guardar Anexo</button>
+            <button class="btn" style="background:#718096;" onclick="limpiarAnexo()">Limpiar</button>
+        </div>
+        <div id="anxMsg" class="alert" style="display:none;"></div>
+        <table id="anexosTable">
+            <thead><tr><th>Tipo</th><th>RUC / DNI</th><th>Razón Social / Nombre</th><th>Acción</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="sub-empresa-tc" class="sub-panel" style="display:none;">
+        <h3>Tipo de Cambio (US$ → S/)</h3>
+        <div class="grid-2">
+            <div class="form-group"><label>Fecha:</label><input type="date" id="tcFecha"></div>
+            <div class="form-group"><label>S/ por US$ 1:</label><input type="number" id="tcValor" step="0.001" placeholder="3.750"></div>
+        </div>
+        <button class="btn" onclick="guardarTC()">Guardar Tipo de Cambio</button>
+        <div id="tcMsg" class="alert" style="display:none;"></div>
+        <table id="tcTable"><thead><tr><th>Fecha</th><th>T.C.</th><th>Acción</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div id="sub-empresa-cc" class="sub-panel" style="display:none;">
+        <h3>Centros de Costo</h3>
+        <input type="hidden" id="ccEditId">
+        <div class="grid-2">
+            <div class="form-group"><label>Código:</label><input type="text" id="ccCod" maxlength="10" placeholder="01"></div>
+            <div class="form-group"><label>Nombre:</label><input type="text" id="ccNombre" placeholder="ADMINISTRACION"></div>
+        </div>
+        <div class="grid-2">
+            <button class="btn" onclick="guardarCC()">Guardar</button>
+            <button class="btn" style="background:#718096;" onclick="limpiarCC()">Limpiar</button>
+        </div>
+        <div id="ccMsg" class="alert" style="display:none;"></div>
+        <table id="ccTable"><thead><tr><th>Código</th><th>Nombre</th><th>Ingresos (7)</th><th>Gastos (6)</th><th>Resultado</th><th>Acción</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div id="sub-empresa-bk" class="sub-panel" style="display:none;">
+        <h3>Cuentas Bancarias</h3>
+        <input type="hidden" id="bkEditId">
+        <div class="grid-2">
+            <div class="form-group"><label>Banco:</label><input type="text" id="bkBanco" placeholder="BCP"></div>
+            <div class="form-group"><label>N° de cuenta:</label><input type="text" id="bkNumero" placeholder="194-1234567-0-12"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Moneda:</label><select id="bkMoneda"><option value="PEN">Soles (S/)</option><option value="USD">Dólares (US$)</option></select></div>
+            <div class="form-group"><label>Cuenta contable (104xx):</label><input type="text" id="bkCuenta" maxlength="8" placeholder="10413"></div>
+        </div>
+        <div class="grid-2">
+            <button class="btn" onclick="guardarBK()">Guardar</button>
+            <button class="btn" style="background:#718096;" onclick="limpiarBK()">Limpiar</button>
+        </div>
+        <div id="bkMsg" class="alert" style="display:none;"></div>
+        <table id="bkTable"><thead><tr><th>Banco</th><th>N° cuenta</th><th>Moneda</th><th>Cuenta</th><th>Saldo</th><th>Acción</th></tr></thead><tbody></tbody></table>
+    </div>
+</div>
+
+<!-- 2. COMPRAS Y VENTAS -->
+<div class="container" id="main-cv" style="display:none;">
+    <h3>Registro Rápido de Compras y Ventas (Asiento + Kardex Automático)</h3>
+    <datalist id="anexosDatalist"></datalist>
+    <form id="cvForm" onsubmit="procesarCompraVenta(event)">
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Operación:</label>
+                <select id="cvTipo">
+                    <option value="C">Compra (Subdiario 05)</option>
+                    <option value="V">Venta (Subdiario 08)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Tipo Documento:</label>
+                <select id="cvTipoDoc">
+                    <option value="01">01 - Factura</option>
+                    <option value="03">03 - Boleta de Venta</option>
+                    <option value="07">07 - Nota de Crédito</option>
+                </select>
+            </div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>RUC / DNI (elige o escribe):</label><input type="text" id="cvRuc" list="anexosDatalist" required placeholder="Ej. 20100000001" maxlength="11"></div>
+            <div class="form-group"><label>Serie y Número:</label><input type="text" id="cvNum" required placeholder="Ej. F001-000125"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Producto (Para Kardex):</label><input type="text" id="cvProd" value="Mercadería General" required></div>
+            <div class="form-group"><label>Cantidad (Unidades):</label><input type="number" id="cvCant" min="1" value="1" required></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Fecha:</label><input type="date" id="cvFecha" required></div>
+            <div class="form-group"><label>Base Imponible (en moneda elegida):</label><input type="number" id="cvBase" step="0.01" required placeholder="0.00" oninput="calcularCV()"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Moneda:</label><select id="cvMoneda"><option value="PEN">Soles (S/)</option><option value="USD">Dólares (US$)</option></select></div>
+            <div class="form-group"><label>Tipo de cambio:</label><input type="number" id="cvTC" step="0.001" value="1"></div>
+        </div>
+        <div class="form-group"><label>Centro de costo:</label><select id="cvCC"></select></div>
+        <div class="grid-2">
+            <div class="form-group"><label>IGV 18% (Automático):</label><input type="number" id="cvIgv" step="0.01" readonly value="0.00" style="background:#edf2f7;"></div>
+            <div class="form-group"><label>Total:</label><input type="number" id="cvTotal" step="0.01" readonly value="0.00" style="background:#edf2f7; font-weight:bold;"></div>
+        </div>
+        <div id="cvMsg" class="alert" style="display:none;"></div>
+        <button type="submit" class="btn">Registrar, Generar Asiento y Actualizar Kardex</button>
+    </form>
+</div>
+
+<!-- 3. COMPROBANTES -->
+<div class="container" id="main-vouchers" style="display:none;">
+    <h3>Registro Manual de Comprobantes (Estilo CONCAR)</h3>
+    <form id="voucherForm" onsubmit="procesarComprobante(event)">
+        <div class="form-group">
+            <label>Tipo de Comprobante / Subdiario:</label>
+            <select id="compType" onchange="actualizarSubdiario()">
+                <option value="C">05 - Registro de Compras (IGV + Destino)</option>
+                <option value="V">08 - Registro de Ventas (IGV)</option>
+                <option value="B">21 - Comprobante de Bancos (Cta 104)</option>
+                <option value="J">20 - Comprobante de Caja (Cta 101)</option>
+                <option value="E">01 - Comprobante Estándar / Diario</option>
+            </select>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Fecha:</label><input type="date" id="fechaOp" required></div>
+            <div class="form-group"><label>N° Comprobante / Doc:</label><input type="text" id="docOp" placeholder="Ej. F001-0025"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Anexo (RUC/DNI opcional):</label><input type="text" id="compRuc" list="anexosDatalist" maxlength="11" placeholder="Opcional"></div>
+            <div class="form-group"><label>Centro de costo:</label><select id="compCC"></select></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Moneda:</label><select id="compMoneda"><option value="PEN">Soles (S/)</option><option value="USD">Dólares (US$)</option></select></div>
+            <div class="form-group"><label>Tipo de cambio:</label><input type="number" id="compTC" step="0.001" value="1"></div>
+        </div>
+        <div class="form-group"><label>Glosa:</label><input type="text" id="glosaOp" required placeholder="Ej. POR LA COMPRA DE MERCADERIAS..."></div>
+
+        <table id="asientoTable">
+            <thead><tr><th>Cuenta</th><th>Descripción (Auto)</th><th>Debe</th><th>Haber</th><th></th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <button type="button" class="btn btn-sm" onclick="agregarFilaAsiento()">+ Agregar Línea</button>
+        <div style="margin-top:0.7rem; font-size:0.95rem;">
+            <strong>Debe: <span id="totalDebe">0.00</span></strong> | <strong>Haber: <span id="totalHaber">0.00</span></strong>
+        </div>
+        <div id="voucherMsg" class="alert" style="display:none;"></div>
+        <button type="submit" class="btn">Grabar Comprobante</button>
+    </form>
+</div>
+
+<!-- 4. PLANILLA -->
+<div class="container" id="main-planilla" style="display:none;">
+    <h3>Planilla de Remuneraciones (Asiento Automático)</h3>
+    <div class="card">
+        <h4 style="margin:0 0 0.5rem 0;">Parámetros de Planilla (editables)</h4>
+        <div class="grid-2">
+            <div class="form-group"><label>AFP total % (aporte+seguro+comisión):</label><input type="number" id="cfgAfp" step="0.01"></div>
+            <div class="form-group"><label>ONP %:</label><input type="number" id="cfgOnp" step="0.01"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>ESSALUD % (empleador):</label><input type="number" id="cfgEssalud" step="0.01"></div>
+            <div class="form-group"><label>RMV (S/):</label><input type="number" id="cfgRmv" step="0.01"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>UIT (S/):</label><input type="number" id="cfgUit" step="0.01"></div>
+            <div class="form-group"><label>Asignación familiar (% de la RMV):</label><input type="number" id="cfgAf" step="0.01"></div>
+        </div>
+        <button class="btn btn-sm" onclick="guardarCfgPlan()">Guardar parámetros</button>
+        <div id="cfgMsg" class="alert" style="display:none;"></div>
+    </div>
+
+    <form id="planillaForm" onsubmit="guardarPlanilla(event)" style="margin-top:0.8rem;">
+        <div class="grid-2">
+            <div class="form-group"><label>Mes de la planilla:</label><input type="month" id="plMes" required></div>
+            <div class="form-group"><label>Régimen de pensión:</label><select id="plReg" onchange="calcularPlanilla()"><option value="AFP">AFP</option><option value="ONP">ONP</option></select></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Trabajador:</label><input type="text" id="plNombre" required placeholder="Ej. Juan Pérez"></div>
+            <div class="form-group"><label>DNI (8 dígitos):</label><input type="text" id="plDni" required maxlength="8" placeholder="70123456"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Sueldo básico (S/):</label><input type="number" id="plSueldo" step="0.01" required placeholder="2000.00" oninput="calcularPlanilla()"></div>
+            <div class="form-group"><label>Asignación familiar:</label><select id="plAF" onchange="calcularPlanilla()"><option value="0">No</option><option value="1">Sí</option></select></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Asignación familiar (S/):</label><input type="number" id="plAsig" readonly value="0.00" style="background:#edf2f7;"></div>
+            <div class="form-group"><label>Remuneración bruta (S/):</label><input type="number" id="plBruto" readonly value="0.00" style="background:#edf2f7;"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Descuento AFP / ONP (S/):</label><input type="number" id="plPens" readonly value="0.00" style="background:#edf2f7;"></div>
+            <div class="form-group"><label>Quinta categoría mensual (S/):</label><input type="number" id="plQuinta" readonly value="0.00" style="background:#edf2f7;"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>ESSALUD (aporte empleador):</label><input type="number" id="plEssalud" readonly value="0.00" style="background:#edf2f7;"></div>
+            <div class="form-group"><label>Neto a pagar (S/):</label><input type="number" id="plNeto" readonly value="0.00" style="background:#edf2f7; font-weight:bold;"></div>
+        </div>
+        <div id="plMsg" class="alert" style="display:none;"></div>
+        <button type="submit" class="btn">Guardar Planilla y Generar Asiento</button>
+    </form>
+
+    <table id="planillaTable">
+        <thead><tr><th>Mes</th><th>Trabajador</th><th>DNI</th><th>Régimen</th><th>Bruto</th><th>AFP/ONP</th><th>5ta Cat.</th><th>ESSALUD</th><th>Neto</th><th>Acción</th></tr></thead>
+        <tbody></tbody><tfoot></tfoot>
+    </table>
+
+    <div class="card">
+        <h4 style="margin:0 0 0.5rem 0;">Gratificación y CTS</h4>
+        <div class="grid-2">
+            <div class="form-group"><label>Beneficio:</label>
+                <select id="pgTipo" onchange="renderPagos()">
+                    <option value="GRAT">Gratificación (julio / diciembre)</option>
+                    <option value="CTS">CTS (mayo / noviembre)</option>
+                </select></div>
+            <div class="form-group"><label>Mes de provisión:</label><input type="month" id="pgMes" onchange="renderPagos()"></div>
+        </div>
+        <div class="form-group"><label>Meses computables (1 a 6):</label><input type="number" id="pgMeses" min="1" max="6" value="6" oninput="renderPagos()"></div>
+        <button class="btn btn-cierre" onclick="generarPago()">Generar Asiento</button>
+        <div id="pgMsg" class="alert" style="display:none;"></div>
+        <table id="pagoTable"><thead><tr><th>Trabajador</th><th>DNI</th><th>Remun. computable</th><th>Beneficio</th><th>Bonif. extraord.</th><th>Total</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+    </div>
+</div>
+
+<!-- 5. ACTIVOS FIJOS -->
+<div class="container" id="main-activos" style="display:none;">
+    <h3>Registro de Activos Fijos y Depreciación</h3>
+    <form id="activoForm" onsubmit="agregarActivoFijo(event)">
+        <div class="grid-2">
+            <div class="form-group"><label>Nombre del Activo:</label><input type="text" id="afNombre" required placeholder="Ej. Laptop / Vehículo"></div>
+            <div class="form-group"><label>Fecha de adquisición:</label><input type="date" id="afFecha" required></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Valor (S/):</label><input type="number" id="afValor" step="0.01" required placeholder="4000.00" oninput="calcularDepreciacionPreview()"></div>
+            <div class="form-group"><label>Años de Vida Útil:</label><input type="number" id="afAnios" min="1" step="1" required placeholder="4" oninput="calcularDepreciacionPreview()"></div>
+        </div>
+        <div class="form-group"><label>Depreciación Mensual Automática (S/):</label><input type="number" id="afDepMensual" step="0.01" readonly value="0.00" style="background:#edf2f7; font-weight:bold;"></div>
+        <div id="afMsg" class="alert" style="display:none;"></div>
+        <button type="submit" class="btn">Guardar Activo Fijo</button>
+    </form>
+
+    <table id="activosTable">
+        <thead><tr><th>Activo</th><th>Adquisición</th><th>Valor (S/)</th><th>Vida Útil</th><th>Dep. Anual</th><th>Dep. Mensual</th><th>Acción</th></tr></thead>
+        <tbody></tbody><tfoot></tfoot>
+    </table>
+
+    <div class="card">
+        <h4 style="margin:0 0 0.5rem 0;">Depreciación Mensual (68 / 39)</h4>
+        <div class="grid-2" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;"><label>Mes:</label><input type="month" id="depMes" onchange="renderDep()"></div>
+            <button class="btn btn-cierre" style="margin-top:0;" onclick="generarDep()">Generar Asiento del Mes</button>
+        </div>
+        <div id="depMsg" class="alert" style="display:none;"></div>
+        <table id="depTable"><thead><tr><th>Activo</th><th>Adquisición</th><th>Valor</th><th>Dep. Acum.</th><th>Dep. del Mes</th><th>Valor Neto</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+    </div>
+</div>
+
+<!-- 6. KARDEX -->
+<div class="container" id="main-kardex" style="display:none;">
+    <span class="badge">FORMATO 13.1: KARDEX VALORIZADO (PROMEDIO PONDERADO / PEPS)</span>
+    <div class="card">
+        <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;"><label>Método de valuación:</label>
+                <select id="kMetodo" onchange="cambiarMetodoKardex()">
+                    <option value="PROM">Costo promedio ponderado</option>
+                    <option value="PEPS">PEPS (primeras entradas, primeras salidas)</option>
+                </select></div>
+            <div class="form-group" style="margin-bottom:0;"><label>Producto:</label><select id="kFiltro" onchange="renderKardex()"></select></div>
+        </div>
+        <div id="kMsg" class="alert" style="display:none;"></div>
+    </div>
+
+    <form id="kardexForm" onsubmit="agregarKardexManual(event)" style="margin-top:0.8rem;">
+        <div class="grid-2">
+            <div class="form-group"><label>Producto:</label><input type="text" id="kProd" required placeholder="Ej. Mercadería A"></div>
+            <div class="form-group"><label>Movimiento:</label><select id="kTipo"><option value="E">Entrada</option><option value="S">Salida</option></select></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Cantidad:</label><input type="number" id="kCant" min="1" required value="10"></div>
+            <div class="form-group"><label>Precio Unit. (S/):</label><input type="number" id="kPrecio" step="0.01" required value="50.00"></div>
+        </div>
+        <button type="submit" class="btn btn-sm">+ Registrar Movimiento Manual</button>
+    </form>
+
+    <table id="kardexTable">
+        <thead>
+            <tr><th rowspan="2">Fecha</th><th rowspan="2">Producto</th><th colspan="3">Entradas</th><th colspan="3">Salidas</th><th colspan="3">Saldo</th><th rowspan="2">Acción</th></tr>
+            <tr><th>Cant.</th><th>C.U.</th><th>Total</th><th>Cant.</th><th>C.U.</th><th>Total</th><th>Cant.</th><th>C.U.</th><th>Total</th></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h4 style="margin:1rem 0 0 0;">Resumen valorizado</h4>
+    <table id="kResumenTable">
+        <thead><tr><th>Producto</th><th>Stock</th><th>C.U.</th><th>Valor (S/)</th></tr></thead>
+        <tbody></tbody><tfoot></tfoot>
+    </table>
+</div>
+
+<!-- 7. LIBROS SUNAT -->
+<div class="container" id="main-libros" style="display:none;">
+    <div class="sub-tabs">
+        <button class="active" onclick="switchSub('libros','diario',this)">Diario (5.1)</button>
+        <button onclick="switchSub('libros','mayor',this)">Mayor (6.1)</button>
+        <button onclick="switchSub('libros','compras',this)">Compras (8.1)</button>
+        <button onclick="switchSub('libros','ventas',this)">Ventas (14.1)</button>
+        <button onclick="switchSub('libros','cajabancos',this)">Caja/Bancos (1.1-1.2)</button>
+        <button onclick="switchSub('libros','invbal',this)">Inv. y Balances (3.1-3.20)</button>
+        <button onclick="switchSub('libros','af71',this)">Activos Fijos (7.1)</button>
+        <button onclick="switchSub('libros','consig',this)">Consignaciones (9.1)</button>
+        <button onclick="switchSub('libros','costos',this)">Costos (10.1-10.3)</button>
+    </div>
+
+    <div id="sub-libros-diario" class="sub-panel">
+        <span class="badge">FORMATO 5.1: LIBRO DIARIO (PLE)</span>
+        <div id="editAsientoCard" class="card" style="display:none;">
+            <h4 id="editAsTitulo" style="margin:0 0 0.6rem 0;"></h4>
+            <input type="hidden" id="editAsId">
+            <div class="grid-2">
+                <div class="form-group"><label>Fecha:</label><input type="date" id="editAsFecha"></div>
+                <div class="form-group"><label>Glosa:</label><input type="text" id="editAsGlosa"></div>
+            </div>
+            <div class="form-group"><label>Centro de costo:</label><select id="editAsCC"></select></div>
+            <table id="editAsTable"><thead><tr><th>Cuenta</th><th>Debe</th><th>Haber</th><th></th></tr></thead><tbody></tbody></table>
+            <button type="button" class="btn btn-sm" onclick="editAsAgregarLinea()">+ Línea</button>
+            <div class="grid-2">
+                <button class="btn" onclick="guardarEdicionAsiento()">Guardar Cambios</button>
+                <button class="btn" style="background:#718096;" onclick="cerrarEdicionAsiento()">Cancelar</button>
+            </div>
+            <div id="editAsMsg" class="alert" style="display:none;"></div>
+        </div>
+
+        <table id="ledgerTable">
+            <thead><tr><th>N° Asiento</th><th>Fecha</th><th>Subd.</th><th>Glosa</th><th>Cta</th><th>Debe</th><th>Haber</th><th>Acción</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="sub-libros-mayor" class="sub-panel" style="display:none;">
+        <span class="badge">FORMATO 6.1: LIBRO MAYOR (PLE)</span>
+        <div id="mayorContainer"></div>
+    </div>
+
+    <div id="sub-libros-compras" class="sub-panel" style="display:none;">
+        <span class="badge">FORMATO 8.1: REGISTRO DE COMPRAS (PLE)</span>
+        <table id="comprasTable"><thead><tr><th>Fecha</th><th>Glosa / Doc</th><th>Base Imp.</th><th>IGV 18%</th><th>Total</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+    </div>
+
+    <div id="sub-libros-ventas" class="sub-panel" style="display:none;">
+        <span class="badge">FORMATO 14.1: REGISTRO DE VENTAS (PLE)</span>
+        <table id="ventasTable"><thead><tr><th>Fecha</th><th>Glosa / Doc</th><th>Base Imp.</th><th>IGV 18%</th><th>Total</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+    </div>
+
+    <div id="sub-libros-cajabancos" class="sub-panel" style="display:none;">
+        <span class="badge">LIBRO CAJA (1.1) Y LIBRO BANCOS (1.2)</span>
+        <div class="summary-grid">
+            <div class="summary-box"><span>Caja (101-102)</span><strong id="saldoCaja">S/ 0.00</strong></div>
+            <div class="summary-box"><span>Bancos (104)</span><strong id="saldoBancos">S/ 0.00</strong></div>
+            <div class="summary-box" style="background:#f0fff4;"><span>Total (10)</span><strong id="saldoTotal10">S/ 0.00</strong></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Libro:</label>
+                <select id="lbTipo" onchange="renderCajaBancos()">
+                    <option value="CAJA">Libro Caja (1.1)</option>
+                    <option value="BANCOS">Libro Bancos (1.2)</option>
+                </select></div>
+            <div class="form-group"><label>Mes (vacío = todo el ejercicio):</label><input type="month" id="lbMes" onchange="renderCajaBancos()"></div>
+        </div>
+        <div class="form-group" id="lbCtaWrap" style="display:none;"><label>Cuenta bancaria:</label><select id="lbCuenta" onchange="renderCajaBancos()"></select></div>
+        <table id="cajaBancosTable"><thead></thead><tbody></tbody><tfoot></tfoot></table>
+        <h4 style="margin:1rem 0 0 0;">Saldos por cuenta bancaria</h4>
+        <table id="bancosResumenTable"><thead><tr><th>Banco</th><th>N° cuenta</th><th>Moneda</th><th>Cuenta</th><th>Saldo S/</th><th>Saldo US$</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div id="sub-libros-invbal" class="sub-panel" style="display:none;">
+        <span class="badge">LIBRO DE INVENTARIOS Y BALANCES (FORMATOS 3.1 AL 3.20)</span>
+        <div class="form-group">
+            <label>Seleccionar Sub-Formato SUNAT:</label>
+            <select id="invBalFormato" onchange="renderInvBalSub()">
+                <option value="3.1">3.1 - Balance General (Resumen Activo, Pasivo y Patrimonio)</option>
+                <option value="3.2">3.2 - Detalle del Saldo de la Cuenta 10 (Efectivo y Equivalentes)</option>
+                <option value="3.3">3.3 - Detalle del Saldo de la Cuenta 12 (Cuentas por Cobrar Comerciales)</option>
+                <option value="3.4">3.4 - Detalle del Saldo de la Cuenta 14 (Cuentas por Cobrar Personal/Accionistas)</option>
+                <option value="3.5">3.5 - Detalle del Saldo de la Cuenta 16 (Cuentas por Cobrar Diversas)</option>
+                <option value="3.6">3.6 - Detalle del Saldo de la Cuenta 19 (Cobranza Dudosa)</option>
+                <option value="3.7">3.7 - Detalle del Saldo de la Cuenta 20 y 21 (Mercaderías y Prod. Terminados)</option>
+                <option value="3.8">3.8 - Detalle del Saldo de la Cuenta 30 y 31 (Inversiones Mobiliarias)</option>
+                <option value="3.9">3.9 - Detalle del Saldo de la Cuenta 34 (Intangibles)</option>
+                <option value="3.10">3.10 - Detalle del Saldo de la Cuenta 40 (Tributos por Pagar)</option>
+                <option value="3.11">3.11 - Detalle del Saldo de la Cuenta 41 (Remuneraciones por Pagar)</option>
+                <option value="3.12">3.12 - Detalle del Saldo de la Cuenta 42 (Proveedores / Cuentas por Pagar)</option>
+                <option value="3.13">3.13 - Detalle del Saldo de la Cuenta 46 (Cuentas por Pagar Diversas)</option>
+                <option value="3.14">3.14 - Detalle del Saldo de la Cuenta 47/48 (Beneficios y Provisiones)</option>
+                <option value="3.15">3.15 - Detalle del Saldo de la Cuenta 49 (Ganancias / Pasivo Diferido)</option>
+                <option value="3.16">3.16 - Detalle del Saldo de la Cuenta 50 (Capital Social)</option>
+                <option value="3.17">3.17 - Balance de Comprobación</option>
+                <option value="3.18">3.18 - Estado de Flujos de Efectivo</option>
+                <option value="3.19">3.19 - Estado de Cambios en el Patrimonio Neto</option>
+                <option value="3.20">3.20 - Estado de Resultados (Ganancias y Pérdidas)</option>
+            </select>
+        </div>
+        <div id="invBalSubDesc" style="font-size:0.8rem; color:#4a5568; margin-bottom:0.5rem;"></div>
+        <table id="invBalTable"><thead></thead><tbody></tbody><tfoot></tfoot></table>
+    </div>
+
+    <div id="sub-libros-af71" class="sub-panel" style="display:none;">
+        <span class="badge">FORMATO 7.1: REGISTRO DE ACTIVOS FIJOS - DETALLE DE LOS ACTIVOS FIJOS</span>
+        <table id="af71Table">
+            <thead><tr><th>Código</th><th>Descripción</th><th>F. Adq.</th><th>Valor Hist.</th><th>Tasa %</th><th>Dep. Ejercicio</th><th>Dep. Acumulada</th><th>Valor Neto</th></tr></thead>
+            <tbody></tbody><tfoot></tfoot>
+        </table>
+    </div>
+
+    <div id="sub-libros-consig" class="sub-panel" style="display:none;">
+        <span class="badge">FORMATO 9.1 / 9.2: REGISTRO DE CONSIGNACIONES</span>
+        <div class="card" style="margin-top:0.2rem;">
+            <form id="consigForm" onsubmit="guardarConsignacion(event)">
+                <div class="grid-3">
+                    <div class="form-group"><label>Rol:</label>
+                        <select id="cgRol">
+                            <option value="9.1">9.1 - Consignador (Enviado)</option>
+                            <option value="9.2">9.2 - Consignatario (Recibido)</option>
+                        </select></div>
+                    <div class="form-group"><label>Fecha:</label><input type="date" id="cgFecha" required></div>
+                    <div class="form-group"><label>Guía / Doc:</label><input type="text" id="cgDoc" required placeholder="T001-0012"></div>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group"><label>RUC / Tercero:</label><input type="text" id="cgRuc" list="anexosDatalist" required placeholder="20100000001"></div>
+                    <div class="form-group"><label>Bien / Producto:</label><input type="text" id="cgProd" required placeholder="Mercadería X"></div>
+                    <div class="form-group"><label>Movimiento:</label><select id="cgMov"><option value="ENT">Entrega</option><option value="DEV">Devolución</option><option value="VTA">Venta</option></select></div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group"><label>Cantidad:</label><input type="number" id="cgCant" min="1" required value="1"></div>
+                    <div class="form-group"><label>Valor Unitario (S/):</label><input type="number" id="cgVal" step="0.01" required value="0.00"></div>
+                </div>
+                <button type="submit" class="btn btn-sm">+ Registrar en Consignaciones</button>
+            </form>
+        </div>
+        <table id="consigTable">
+            <thead><tr><th>Formato</th><th>Fecha</th><th>Doc</th><th>Tercero</th><th>Bien</th><th>Mov.</th><th>Cant.</th><th>Total S/</th><th></th></tr></thead>
+            <tbody></tbody><tfoot></tfoot>
+        </table>
+    </div>
+
+    <div id="sub-libros-costos" class="sub-panel" style="display:none;">
+        <span class="badge">REGISTRO DE COSTOS (FORMATOS 10.1, 10.2 Y 10.3)</span>
+        <div class="card" style="margin-top:0.2rem;">
+            <form id="costosForm" onsubmit="guardarCostoProd(event)">
+                <div class="grid-3">
+                    <div class="form-group"><label>Mes:</label><input type="month" id="coMes" required></div>
+                    <div class="form-group"><label>Centro / Proceso:</label><input type="text" id="coProc" required placeholder="Ej. PRODUCCION LOTE A"></div>
+                    <div class="form-group"><label>Unidades Prod.:</label><input type="number" id="coUnid" min="1" required value="100"></div>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group"><label>Materiales Directos (S/):</label><input type="number" id="coMat" step="0.01" value="0.00"></div>
+                    <div class="form-group"><label>Mano de Obra Directa (S/):</label><input type="number" id="coMod" step="0.01" value="0.00"></div>
+                    <div class="form-group"><label>CIF / Otros Costos (S/):</label><input type="number" id="coCif" step="0.01" value="0.00"></div>
+                </div>
+                <button type="submit" class="btn btn-sm">+ Agregar al Registro de Costos</button>
+            </form>
+        </div>
+        <h4 style="margin:0.8rem 0 0.2rem 0;">10.1 Estado de Costo de Ventas & 10.2 Elementos del Costo Mensual</h4>
+        <table id="costos101Table">
+            <thead><tr><th>Mes</th><th>Proceso / Centro</th><th>Mat. Directos</th><th>M.O. Directa</th><th>CIF / Otros</th><th>Costo Total</th><th>Unidades</th><th>Costo Unit.</th><th></th></tr></thead>
+            <tbody></tbody><tfoot></tfoot>
+        </table>
+        <h4 style="margin:0.8rem 0 0.2rem 0;">10.3 Resumen Contable de Cuentas de Costos (Elemento 9)</h4>
+        <table id="costos103Table">
+            <thead><tr><th>Cuenta 9</th><th>Descripción</th><th>Total Cargos (Debe)</th><th>Total Abonos (Haber)</th><th>Saldo Neto</th></tr></thead>
+            <tbody></tbody><tfoot></tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- 8. ESTADOS FINANCIEROS -->
+<div class="container" id="main-eeff" style="display:none;">
+    <div class="card" style="margin-top:0; margin-bottom:1rem; background:#f0fff4; border-color:#9ae6b4;">
+        <button class="btn btn-excel" style="margin-top:0;" onclick="exportarTodoExcel()">📊 Exportar todo a Excel (se abre en Excel)</button>
+        <h4 style="margin:0.9rem 0 0.4rem 0;">Gestión de Periodos por Mes (Apertura, Cierre y Reapertura)</h4>
+        <div class="grid-2" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;"><label>Seleccionar Mes (YYYY-MM):</label><input type="month" id="mesCierreInput"></div>
+            <div class="grid-2" style="gap:6px;">
+                <button class="btn btn-abrir" style="margin-top:0; font-size:0.82rem; padding:0.6rem 0.5rem;" onclick="abrirPeriodo()">🔓 Abrir Mes</button>
+                <button class="btn btn-cierre" style="margin-top:0; font-size:0.82rem; padding:0.6rem 0.5rem;" onclick="cerrarMes()">🔒 Cerrar Mes</button>
+            </div>
+        </div>
+        <table id="periodosTable"><thead><tr><th>Periodo (Mes)</th><th>Estado</th><th>Acción</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="sub-tabs">
+        <button class="active" onclick="switchSub('eeff','bc',this)">Balance Comprobación</button>
+        <button onclick="switchSub('eeff','er',this)">Est. Resultados</button>
+        <button onclick="switchSub('eeff','esf',this)">Balance General</button>
+        <button onclick="switchSub('eeff','flujo',this)">Flujo de Efectivo</button>
+        <button onclick="switchSub('eeff','ecpn',this)">Cambios Patrimonio</button>
+    </div>
+
+    <div id="sub-eeff-bc" class="sub-panel">
+        <h3>Balance de Comprobación (Sumas y Saldos)</h3>
+        <table id="bcTable"><thead><tr><th>Cta</th><th>Debe</th><th>Haber</th><th>S. Deudor</th><th>S. Acreedor</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+    </div>
+
+    <div id="sub-eeff-er" class="sub-panel" style="display:none;">
+        <h3>Estado de Resultados</h3>
+        <div class="card" style="margin-top:0;">
+            <div class="grid-2">
+                <div class="form-group"><label>Acumulado hasta el mes (vacío = ejercicio completo):</label><input type="month" id="erMes" onchange="renderER()"></div>
+                <div class="form-group"><label>Tasa de Impuesto a la Renta %:</label><input type="number" id="erTasa" step="0.01" onchange="guardarTasaIR()"></div>
+            </div>
+            <button class="btn btn-cierre" style="margin-top:0;" onclick="generarIR()">Generar asiento de Impuesto a la Renta (31-12)</button>
+            <div id="erMsg" class="alert" style="display:none;"></div>
+        </div>
+        <table id="erTable"><thead><tr><th>Concepto</th><th>S/</th><th>% ventas</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div id="sub-eeff-esf" class="sub-panel" style="display:none;">
+        <h3>Balance General (Estado de Situación Financiera)</h3>
+        <div class="card" style="margin-top:0;">
+            <div class="form-group"><label>Al cierre del mes (vacío = ejercicio completo):</label><input type="month" id="bgMes" onchange="renderBG()"></div>
+            <div class="grid-2" style="align-items:end;">
+                <div class="form-group" style="margin-bottom:0;"><label>Reclasificar cuenta (corriente ↔ no corriente):</label><input type="text" id="bgCta" placeholder="Ej. 45111"></div>
+                <button class="btn" style="margin-top:0;" onclick="toggleBG()">Cambiar clasificación</button>
+            </div>
+            <div id="bgOverInfo" style="font-size:0.78rem; margin-top:0.4rem;"></div>
+        </div>
+        <div id="bgStatus" class="alert alert-success" style="margin-bottom:0.8rem;"></div>
+        <table id="esfTable"><thead><tr><th>Cuenta</th><th>Descripción</th><th>S/</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div id="sub-eeff-flujo" class="sub-panel" style="display:none;">
+        <h3>Estado de Flujo de Efectivo (método directo)</h3>
+        <div class="form-group"><label>Acumulado hasta el mes (vacío = ejercicio completo):</label><input type="month" id="flMes" onchange="renderFlujo()"></div>
+        <table id="flujoTable"><thead><tr><th>Concepto</th><th>S/</th></tr></thead><tbody></tbody></table>
+        <div class="card">
+            <h4 style="margin:0 0 0.4rem 0;">Clasificación de cada movimiento de efectivo</h4>
+            <p style="font-size:0.78rem; color:#555; margin:0;">"Auto" clasifica según las cuentas contrapartida. Cámbialo si un asiento debe ir a otra actividad.</p>
+            <table id="flActTable"><thead><tr><th>Fecha</th><th>N° Asiento</th><th>Glosa</th><th>Efectivo</th><th>Actividad</th></tr></thead><tbody></tbody></table>
+        </div>
+    </div>
+
+    <div id="sub-eeff-ecpn" class="sub-panel" style="display:none;">
+        <h3>Estado de Cambios en el Patrimonio Neto</h3>
+        <table id="ecpnTable">
+            <thead><tr><th>Cuenta</th><th>Concepto</th><th>Saldo Inicial</th><th>Movimientos</th><th>Saldo Final</th></tr></thead>
+            <tbody></tbody><tfoot></tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- 9. PLE SUNAT -->
+<div class="container" id="main-ple" style="display:none;">
+    <h3>Exportación de Libros Electrónicos (PLE / SIRE SUNAT)</h3>
+    <p style="font-size:0.85rem; color:#555;">Archivos de texto separados por palotes (|), un libro por mes, según la estructura de SUNAT.</p>
+    <div class="form-group"><label>Mes del libro:</label><input type="month" id="pleMes"></div>
+    <button class="btn btn-ple" onclick="exportarPLE('5.1')">PLE Libro Diario 5.1 (.txt)</button>
+    <button class="btn btn-ple" onclick="exportarPLE('6.1')">PLE Libro Mayor 6.1 (.txt)</button>
+    <button class="btn btn-ple" onclick="exportarPLE('8.1')">PLE Registro de Compras 8.1 / SIRE RCE (.txt)</button>
+    <button class="btn btn-ple" onclick="exportarPLE('14.1')">PLE Registro de Ventas 14.1 / SIRE RVIE (.txt)</button>
+    <div id="pleMsg" class="alert" style="display:none;"></div>
+</div>
+
+<!-- 10. EXTRAS -->
+<div class="container" id="main-extra" style="display:none;">
+    <div class="sub-tabs">
+        <button class="active" onclick="switchSub('extra','cxcxp',this)">CxC / CxP</button>
+        <button onclick="switchSub('extra','conciliacion',this)">Conciliación Bancaria</button>
+        <button onclick="switchSub('extra','dc',this)">Diferencia de Cambio</button>
+        <button onclick="switchSub('extra','trib',this)">Detracc./Retenc./Percep.</button>
+        <button onclick="switchSub('extra','cierre',this)">Cierre del Ejercicio</button>
+    </div>
+
+    <div id="sub-extra-cxcxp" class="sub-panel">
+        <h3>Análisis de Cuentas por Cobrar (12) y Por Pagar (42)</h3>
+        <div class="summary-grid">
+            <div class="summary-box"><span>Por Cobrar (Cta 12)</span><strong id="totCxC">S/ 0.00</strong></div>
+            <div class="summary-box" style="background:#fff5f5; border-color:#feb2b2;"><span>Por Pagar (Cta 42)</span><strong id="totCxP" style="color:#c53030;">S/ 0.00</strong></div>
+        </div>
+        <table id="cxcxpTable"><thead><tr><th>Fecha</th><th>Cuenta</th><th>Glosa</th><th>Cargo (Debe)</th><th>Abono (Haber)</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div id="sub-extra-conciliacion" class="sub-panel" style="display:none;">
+        <h3>Conciliación Bancaria por Cuenta</h3>
+        <div class="grid-2">
+            <div class="form-group"><label>Cuenta bancaria:</label><select id="cbCuenta" onchange="cargarConc()"></select></div>
+            <div class="form-group"><label>Al cierre del mes:</label><input type="month" id="cbMes" onchange="cargarConc()"></div>
+        </div>
+        <div class="form-group"><label>Saldo según Libro Bancos (automático, moneda de la cuenta):</label><input type="number" id="cbLibro" readonly></div>
+        <div class="form-group"><label>Saldo según Extracto Bancario:</label><input type="number" id="cbExtracto" step="0.01" value="0.00" oninput="calcularConciliacion()"></div>
+        <div class="grid-2">
+            <div class="form-group"><label>(−) Cheques girados no cobrados:</label><input type="number" id="cbCheques" step="0.01" value="0.00" oninput="calcularConciliacion()"></div>
+            <div class="form-group"><label>(+) Depósitos en tránsito:</label><input type="number" id="cbDepositos" step="0.01" value="0.00" oninput="calcularConciliacion()"></div>
+        </div>
+        <div id="cbResultado" class="alert alert-success">Diferencia: 0.00 (Conciliado)</div>
+    </div>
+
+    <div id="sub-extra-dc" class="sub-panel" style="display:none;">
+        <h3>Diferencia de Cambio (ajuste al cierre del mes)</h3>
+        <div class="grid-2">
+            <div class="form-group"><label>Mes:</label><input type="month" id="dcMes"></div>
+            <div class="form-group"><label>T.C. de cierre (vacío = automático):</label><input type="number" id="dcTC" step="0.001"></div>
+        </div>
+        <div class="grid-2">
+            <button class="btn" onclick="calcularDC()">Calcular</button>
+            <button class="btn btn-excel" onclick="generarDC()">Generar Asiento</button>
+        </div>
+        <div id="dcMsg" class="alert" style="display:none;"></div>
+        <table id="dcTable"><thead><tr><th>Cuenta</th><th>Saldo US$</th><th>Saldo S/</th><th>Ajustado S/</th><th>Diferencia</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div id="sub-extra-trib" class="sub-panel" style="display:none;">
+        <h3>Detracciones, Retenciones y Percepciones</h3>
+        <div class="summary-grid">
+            <div class="summary-box"><span>Fondo detracciones (10412)</span><strong id="tbSal10412">S/ 0.00</strong></div>
+            <div class="summary-box"><span>Retenciones IGV (40114)</span><strong id="tbSal40114">S/ 0.00</strong></div>
+            <div class="summary-box"><span>Percepciones IGV (40113)</span><strong id="tbSal40113">S/ 0.00</strong></div>
+        </div>
+        <div class="form-group"><label>Operación:</label>
+            <select id="tbTipo" onchange="tbCambioTipo()">
+                <option value="DET_COMPRA">Detracción pagada al proveedor (compra)</option>
+                <option value="DET_VENTA">Detracción depositada por el cliente (venta)</option>
+                <option value="RET_PRACT">Retención IGV practicada (soy agente)</option>
+                <option value="RET_SUFR">Retención IGV sufrida (me retuvieron)</option>
+                <option value="PER_PRACT">Percepción IGV practicada (soy agente)</option>
+                <option value="PER_SUFR">Percepción IGV sufrida (me la cobraron)</option>
+            </select></div>
+        <div class="grid-2">
+            <div class="form-group"><label>Fecha:</label><input type="date" id="tbFecha"></div>
+            <div class="form-group"><label>Documento (ej. F001-125):</label><input type="text" id="tbDoc"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Importe total del comprobante (con IGV):</label><input type="number" id="tbTotal" step="0.01" oninput="tbCalc()"></div>
+            <div class="form-group"><label>Tasa %:</label><input type="number" id="tbTasa" step="0.01" value="10" oninput="tbCalc()"></div>
+        </div>
+        <div class="form-group"><label>Monto calculado (S/):</label><input type="number" id="tbMonto" readonly style="background:#edf2f7; font-weight:bold;"></div>
+        <button class="btn" onclick="guardarTrib()">Generar Asiento</button>
+        <div id="tbMsg" class="alert" style="display:none;"></div>
+        <table id="tribTable"><thead><tr><th>Fecha</th><th>N° Asiento</th><th>Operación</th><th>Documento</th><th>Monto</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div id="sub-extra-cierre" class="sub-panel" style="display:none;">
+        <h3>Regularización, Cierre y Apertura</h3>
+        <p id="cierreInfo" style="font-size:0.85rem;"></p>
+        <button class="btn btn-cierre" onclick="generarRegularizacion()">1. Regularización (cuentas 6, 7, 8 y 9 → 89)</button>
+        <button class="btn btn-cierre" onclick="generarCierre()">2. Cierre (resultado 89 → 59)</button>
+        <button class="btn btn-abrir" onclick="generarApertura()">3. Apertura (saldos del año anterior)</button>
+        <div id="cierreMsg" class="alert" style="display:none;"></div>
+    </div>
+</div>
+
+<script>
+    // --- PCGE BASE ---
+    const PCGE_BASE_2019 = {
+        '10111':'Caja','10211':'Fondos fijos (Caja chica)','10411':'Cuentas corrientes operativas (Bancos)',
+        '10412':'Banco de la Nación - Cuenta de detracciones','10611':'Depósitos de ahorro',
+        '11111':'Inversiones mantenidas para negociación','12121':'Facturas, boletas y otros comprobantes por cobrar',
+        '12321':'Letras por cobrar','14111':'Préstamos al personal','14211':'Suscripciones por cobrar a socios',
+        '16111':'Préstamos a terceros','16291':'Otras reclamaciones a terceros','18211':'Seguros contratados por anticipado',
+        '18311':'Alquileres contratados por anticipado','19111':'Estimación de cuentas de cobranza dudosa',
+        '20111':'Mercaderías manufacturadas - Costo','21111':'Productos terminados','24111':'Materias primas',
+        '25111':'Materiales auxiliares','25241':'Otros suministros','28111':'Mercaderías por recibir','29111':'Desvalorización de mercaderías',
+        '30111':'Inversiones mantenidas hasta el vencimiento','31111':'Propiedades de inversión','32211':'Activos por derecho de uso',
+        '33111':'Terrenos','33211':'Edificaciones','33311':'Maquinaria y equipo','33411':'Unidades de transporte',
+        '33511':'Muebles y enseres','33611':'Equipos diversos','34311':'Programas de computadora (Software)',
+        '37111':'Impuesto a la renta diferido','39521':'Depreciación acumulada - Propiedad, planta y equipo','39611':'Amortización acumulada',
+        '40111':'IGV - Cuenta Propia','40113':'IGV - Régimen de percepciones','40114':'IGV - Régimen de retenciones',
+        '40171':'Impuesto a la Renta de Tercera Categoría','40173':'Impuesto a la Renta de Quinta Categoría',
+        '40311':'ESSALUD por pagar','40321':'ONP por pagar','40711':'AFP por pagar',
+        '41111':'Remuneraciones por pagar','41141':'Gratificaciones por pagar','41151':'Vacaciones por pagar',
+        '41511':'CTS por pagar','42121':'Facturas, boletas y otros comprobantes por pagar','42311':'Letras por pagar',
+        '43121':'Cuentas por pagar comerciales - Relacionadas','44111':'Cuentas por pagar a accionistas',
+        '45111':'Préstamos de instituciones financieras','46991':'Otras cuentas por pagar diversas',
+        '48111':'Provisión para litigios','49111':'Impuesto a la renta diferido - Pasivo',
+        '50111':'Capital social','52211':'Capitalizaciones en trámite','56111':'Resultados no realizados',
+        '57111':'Excedente de revaluación','58211':'Reserva legal','59111':'Utilidades acumuladas','59211':'Pérdidas acumuladas',
+        '60111':'Compras - Mercaderías','60321':'Compras - Suministros','60911':'Costos vinculados con las compras',
+        '61111':'Variación de inventarios - Mercaderías','62111':'Sueldos y salarios','62141':'Gratificaciones',
+        '62711':'ESSALUD','62911':'CTS','63111':'Transporte y viajes','63211':'Asesoría y consultoría',
+        '63521':'Alquileres','63611':'Energía eléctrica','63631':'Agua','63641':'Teléfono e internet',
+        '64111':'Gastos por tributos','64311':'Impuesto predial y arbitrios','65111':'Seguros','65611':'Suministros',
+        '65911':'Otros gastos de gestión','66111':'Pérdida por medición a valor razonable','67311':'Intereses por préstamos',
+        '67611':'Diferencia de cambio - Pérdida','68411':'Depreciación de propiedad, planta y equipo',
+        '68711':'Valuación de activos','69111':'Costo de ventas - Mercaderías',
+        '70111':'Ventas - Mercaderías','70411':'Prestación de servicios','71111':'Variación de productos terminados',
+        '72211':'Producción de activo inmovilizado','73111':'Descuentos obtenidos','74111':'Descuentos concedidos',
+        '75411':'Otros ingresos de gestión','76111':'Ganancia por medición a valor razonable',
+        '77211':'Rendimientos ganados','77611':'Diferencia en cambio - Ganancia','78111':'Cargas cubiertas por provisiones',
+        '79111':'Cargas imputables a cuentas de costos y gastos',
+        '80111':'Margen comercial','81111':'Producción del ejercicio','82111':'Valor agregado',
+        '83111':'Excedente bruto de explotación','84111':'Resultado de explotación','85111':'Resultado antes de impuestos',
+        '88111':'Impuesto a la renta - Corriente','89111':'Determinación del resultado - Utilidad','89211':'Determinación del resultado - Pérdida',
+        '90111':'Cuentas reflejas de costos','91111':'Costos por distribuir','92111':'Costos de producción',
+        '94111':'Gastos de administración','95111':'Gastos de ventas','97111':'Gastos financieros'
+    };
+    const PCGE_BASE_2026 = Object.assign({}, PCGE_BASE_2019, {
+        '40111':'Impuesto General a las Ventas - Cuenta Propia','60111':'Mercaderías',
+        '94111':'Gastos de administración (NIIF 18)','95111':'Gastos de ventas y distribución (NIIF 18)'
+    });
+    const CATALOGOS_BASE = { '2019': PCGE_BASE_2019, '2026': PCGE_BASE_2026 };
+
+    // --- MULTIEMPRESA Y BASE DE DATOS ---
+    function crearEstructuraEmpresa(id, empresa, ruc, ejercicio, planContable) {
+        const mesActual = new Date().toISOString().slice(0, 7);
+        return {
+            id, empresa: empresa || 'COMERCIAL ANDINA S.A.C.', ruc: ruc || '20100000001',
+            ejercicio: ejercicio || 2026, planContable: planContable || '2019',
+            asientos: [], planilla: [], activos: [], kardex: [], mesesCerrados: [],
+            consignaciones: [], costosProd: [], tiposCambio: {}, conciliaciones: {},
+            anexos: [
+                { tipo: 'P', doc: '20100000001', nombre: 'DISTRIBUIDORA NORTE S.A.' },
+                { tipo: 'C', doc: '20555555555', nombre: 'CLIENTE EJEMPLO S.A.C.' }
+            ],
+            centrosCosto: [{ cod: '01', nombre: 'ADMINISTRACION' }, { cod: '02', nombre: 'VENTAS' }, { cod: '03', nombre: 'PRODUCCION' }],
+            cuentasBanco: [{ id: 'bk_1', banco: 'BANCO PRINCIPAL', numero: '000-0000000', moneda: 'PEN', cuenta: '10411' }],
+            periodos: { [mesActual]: 'ABIERTO' },
+            cuentasPorPlan: { '2019': Object.assign({}, PCGE_BASE_2019), '2026': Object.assign({}, PCGE_BASE_2026) }
+        };
+    }
+
+    // Diálogos propios (las ventanas nativas confirm/prompt/alert se bloquean en páginas publicadas)
+    function dialogo(msg, opts, cb) {
+        opts = opts || {};
+        let o = document.getElementById('dlgOverlay');
+        if (!o) {
+            o = document.createElement('div'); o.id = 'dlgOverlay';
+            o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:99999;padding:16px;';
+            o.innerHTML = '<div style="background:#fff;color:#1a202c;border-radius:10px;padding:20px;max-width:380px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35);">'
+                + '<div id="dlgMsg" style="font-size:16px;line-height:1.4;margin-bottom:16px;white-space:pre-line;"></div>'
+                + '<input id="dlgInput" style="display:none;width:100%;padding:10px;margin-bottom:14px;border:1px solid #cbd5e0;border-radius:6px;font-size:16px;box-sizing:border-box;">'
+                + '<div style="display:flex;gap:10px;justify-content:flex-end;">'
+                + '<button id="dlgNo" type="button" style="padding:10px 16px;border:1px solid #cbd5e0;background:#edf2f7;color:#1a202c;border-radius:6px;font-size:15px;cursor:pointer;">Cancelar</button>'
+                + '<button id="dlgSi" type="button" style="padding:10px 16px;border:0;background:#c53030;color:#fff;border-radius:6px;font-size:15px;cursor:pointer;">Aceptar</button>'
+                + '</div></div>';
+            document.body.appendChild(o);
+        }
+        const inp = document.getElementById('dlgInput'), si = document.getElementById('dlgSi'), no = document.getElementById('dlgNo');
+        document.getElementById('dlgMsg').textContent = msg;
+        inp.style.display = opts.input ? 'block' : 'none'; inp.value = opts.def || '';
+        no.style.display = opts.onlyOk ? 'none' : 'inline-block';
+        si.style.background = (opts.input || opts.onlyOk) ? '#2b6cb0' : '#c53030';
+        const cerrar = () => { o.style.display = 'none'; si.onclick = no.onclick = null; };
+        si.onclick = () => { const v = inp.value; cerrar(); if (cb) cb(opts.input ? v : true); };
+        no.onclick = () => cerrar();
+        o.style.display = 'flex'; if (opts.input) inp.focus();
+    }
+    function confirmar(msg, onOk) { dialogo(msg, {}, onOk); }
+    function avisar(msg) { dialogo(String(msg), { onlyOk: true }); }
+    window.alert = avisar;
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+    let store = null;
+    try { store = JSON.parse(lsGet('concar_multiempresa_db')); } catch (e) { store = null; }
+    if (!store || !Array.isArray(store.empresas) || store.empresas.length === 0) {
+        const empInicial = crearEstructuraEmpresa('emp_1', 'COMERCIAL ANDINA S.A.C.', '20100000001', 2026, '2019');
+        store = { activeId: empInicial.id, empresas: [empInicial] };
+        lsSet('concar_multiempresa_db', JSON.stringify(store));
+    }
+    let db = store.empresas.find(e => e.id === store.activeId) || store.empresas[0];
+    store.activeId = db.id;
+
+    function asegurarCamposEmpresa(emp) {
+        if (!emp.asientos) emp.asientos = [];
+        if (!emp.planilla) emp.planilla = [];
+        if (!emp.activos) emp.activos = [];
+        if (!emp.kardex) emp.kardex = [];
+        if (!emp.consignaciones) emp.consignaciones = [];
+        if (!emp.costosProd) emp.costosProd = [];
+        if (!emp.mesesCerrados) emp.mesesCerrados = [];
+        if (!emp.tiposCambio) emp.tiposCambio = {};
+        if (!emp.conciliaciones) emp.conciliaciones = {};
+        if (!emp.anexos) emp.anexos = [
+            { tipo: 'P', doc: '20100000001', nombre: 'DISTRIBUIDORA NORTE S.A.' },
+            { tipo: 'C', doc: '20555555555', nombre: 'CLIENTE EJEMPLO S.A.C.' }
+        ];
+        if (!emp.centrosCosto) emp.centrosCosto = [{ cod: '01', nombre: 'ADMINISTRACION' }, { cod: '02', nombre: 'VENTAS' }, { cod: '03', nombre: 'PRODUCCION' }];
+        if (!emp.cuentasBanco) emp.cuentasBanco = [{ id: 'bk_1', banco: 'BANCO PRINCIPAL', numero: '000-0000000', moneda: 'PEN', cuenta: '10411' }];
+        if (!emp.periodos || typeof emp.periodos !== 'object') emp.periodos = {};
+        if (!emp.cuentasPorPlan || typeof emp.cuentasPorPlan !== 'object') {
+            emp.cuentasPorPlan = { '2019': Object.assign({}, PCGE_BASE_2019), '2026': Object.assign({}, PCGE_BASE_2026) };
+        } else {
+            if (!emp.cuentasPorPlan['2019']) emp.cuentasPorPlan['2019'] = Object.assign({}, PCGE_BASE_2019);
+            if (!emp.cuentasPorPlan['2026']) emp.cuentasPorPlan['2026'] = Object.assign({}, PCGE_BASE_2026);
+        }
+        if (!emp.tribCtas) {
+            ['2019', '2026'].forEach(p => {
+                const c = emp.cuentasPorPlan[p];
+                if (!c['10412']) c['10412'] = 'Banco de la Nación - Cuenta de detracciones';
+                if (!c['40113']) c['40113'] = 'IGV - Régimen de percepciones';
+                if (!c['40114']) c['40114'] = 'IGV - Régimen de retenciones';
+            });
+            emp.tribCtas = true;
+        }
+        emp.mesesCerrados.forEach(m => { emp.periodos[m] = 'CERRADO'; });
+        emp.asientos.forEach(a => { if (a.fecha) { const m = a.fecha.slice(0, 7); if (!emp.periodos[m]) emp.periodos[m] = 'ABIERTO'; } });
+        if (Object.keys(emp.periodos).length === 0) emp.periodos[new Date().toISOString().slice(0, 7)] = 'ABIERTO';
+    }
+    asegurarCamposEmpresa(db);
+
+    function subCod(a) { return (a.subdiario || '00').slice(0, 2); }
+    function numerarPendientes() {
+        const mx = {};
+        db.asientos.forEach(a => { if (a.corr) { const k = subCod(a) + a.fecha.slice(0, 7); mx[k] = Math.max(mx[k] || 0, a.corr); } });
+        db.asientos.forEach(a => { if (!a.corr) { const k = subCod(a) + a.fecha.slice(0, 7); mx[k] = (mx[k] || 0) + 1; a.corr = mx[k]; } });
+    }
+    function numAsiento(a) { return `${subCod(a)}-${a.fecha.slice(0,4)}${a.fecha.slice(5,7)}-${String(a.corr || 0).padStart(4, '0')}`; }
+    function finMes(m) { return m + '-' + String(new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate()).padStart(2, '0'); }
+    function saveDB() { numerarPendientes(); lsSet('concar_multiempresa_db', JSON.stringify(store)); }
+    function asEj() { const y = String(db.ejercicio); return db.asientos.filter(a => a.fecha.slice(0, 4) === y); }
+
+    // --- PLAN DE CUENTAS ---
+    function getCuentasActivas() {
+        asegurarCamposEmpresa(db);
+        const plan = db.planContable || '2019';
+        if (!db.cuentasPorPlan[plan]) db.cuentasPorPlan[plan] = Object.assign({}, CATALOGOS_BASE[plan] || PCGE_BASE_2019);
+        return db.cuentasPorPlan[plan];
+    }
+    function renderPlanCuentas() {
+        const cuentas = getCuentasActivas();
+        const filtroElem = document.getElementById('filtroElementoCta')?.value || '';
+        const busqueda = (document.getElementById('buscarCuentaInput')?.value || '').trim().toLowerCase();
+        const tbody = document.querySelector('#cuentasTable tbody'); tbody.innerHTML = '';
+        let mostradas = 0;
+        Object.keys(cuentas).sort().forEach(c => {
+            const desc = cuentas[c];
+            if (filtroElem && c[0] !== filtroElem) return;
+            if (busqueda && !c.toLowerCase().includes(busqueda) && !desc.toLowerCase().includes(busqueda)) return;
+            mostradas++;
+            tbody.innerHTML += `<tr><td><strong>${c}</strong></td><td>${desc}</td><td>Elem ${c[0]}</td><td style="white-space:nowrap;"><button class="btn-edit" onclick="editarCuenta('${c}')">Editar</button><button class="btn-del" onclick="eliminarCuenta('${c}')">Eliminar</button></td></tr>`;
+        });
+        if (!mostradas) tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#777;">No se encontraron cuentas.</td></tr>`;
+    }
+    function guardarCuenta(e) {
+        e.preventDefault();
+        const cuentas = getCuentasActivas(), original = document.getElementById('editCuentaOriginal').value.trim();
+        const codigo = document.getElementById('ctaCodigo').value.trim(), descripcion = document.getElementById('ctaDescripcion').value.trim();
+        const msg = document.getElementById('ctaMsg'); msg.style.display = 'block';
+        if (!/^[1-9][0-9]{1,7}$/.test(codigo)) { msg.className = 'alert alert-error'; msg.innerText = 'El código debe ser numérico (2 a 8 dígitos) e iniciar del 1 al 9.'; return; }
+        if (!descripcion) { msg.className = 'alert alert-error'; msg.innerText = 'Ingresa una descripción.'; return; }
+        if (original && codigo !== original && db.asientos.some(a => a.detalles.some(d => d.cuenta === original))) {
+            msg.className = 'alert alert-error'; msg.innerText = `La cuenta ${original} tiene asientos: solo puedes cambiar su descripción.`; return;
+        }
+        if (!original) {
+            if (cuentas[codigo]) { msg.className = 'alert alert-error'; msg.innerText = `La cuenta ${codigo} ya existe.`; return; }
+            cuentas[codigo] = descripcion;
+        } else {
+            if (codigo !== original && cuentas[codigo]) { msg.className = 'alert alert-error'; msg.innerText = `Ya existe la cuenta ${codigo}.`; return; }
+            if (codigo !== original) delete cuentas[original];
+            cuentas[codigo] = descripcion;
+        }
+        saveDB(); cancelarEdicionCuenta(); renderPlanCuentas();
+        msg.className = 'alert alert-success'; msg.innerText = `¡Cuenta ${codigo} guardada!`;
+        setTimeout(() => msg.style.display = 'none', 2500);
+    }
+    function editarCuenta(codigo) {
+        const cuentas = getCuentasActivas(); if (!cuentas[codigo]) return;
+        document.getElementById('editCuentaOriginal').value = codigo; document.getElementById('ctaCodigo').value = codigo;
+        document.getElementById('ctaDescripcion').value = cuentas[codigo]; document.getElementById('ctaFormTitle').innerText = `Editando Cuenta ${codigo}`;
+        document.getElementById('btnGuardarCta').innerText = 'Actualizar Cuenta'; document.getElementById('btnCancelarCta').style.display = 'block';
+    }
+    function cancelarEdicionCuenta() {
+        document.getElementById('cuentaForm').reset(); document.getElementById('editCuentaOriginal').value = '';
+        document.getElementById('ctaFormTitle').innerText = 'Crear Nueva Cuenta'; document.getElementById('btnGuardarCta').innerText = 'Guardar Cuenta';
+        document.getElementById('btnCancelarCta').style.display = 'none';
+    }
+    function eliminarCuenta(codigo) {
+        const cuentas = getCuentasActivas(); if (!cuentas[codigo]) return;
+        if (db.asientos.some(a => a.detalles.some(d => d.cuenta === codigo))) { alert(`No se puede eliminar: la cuenta ${codigo} tiene asientos registrados.`); return; }
+        confirmar(`¿Eliminar la cuenta ${codigo}?`, () => {
+            delete cuentas[codigo]; saveDB();
+            if (document.getElementById('editCuentaOriginal').value === codigo) cancelarEdicionCuenta();
+            renderPlanCuentas();
+        });
+    }
+
+    // --- MAESTRO DE ANEXOS EDITABLE ---
+    function limpiarAnexo() { ['anxEditDoc', 'anxDoc', 'anxNombre'].forEach(i => document.getElementById(i).value = ''); document.getElementById('anxTipo').value = 'P'; }
+    function guardarAnexo() {
+        const orig = document.getElementById('anxEditDoc').value.trim(), tipo = document.getElementById('anxTipo').value;
+        const doc = document.getElementById('anxDoc').value.trim(), nombre = document.getElementById('anxNombre').value.trim().toUpperCase();
+        const msg = document.getElementById('anxMsg'); msg.style.display = 'block'; msg.className = 'alert alert-error';
+        if (!/^\d{8}$|^\d{11}$/.test(doc)) { msg.innerText = 'El documento debe tener 8 (DNI) u 11 (RUC) dígitos.'; return; }
+        if (!nombre) { msg.innerText = 'Ingresa la Razón Social o Nombre.'; return; }
+        if (db.anexos.some(a => a.doc === doc && a.doc !== orig)) { msg.innerText = 'Ya existe un anexo con ese RUC/DNI.'; return; }
+        if (orig) { const a = db.anexos.find(x => x.doc === orig); if (a) Object.assign(a, { tipo, doc, nombre }); }
+        else db.anexos.push({ tipo, doc, nombre });
+        saveDB(); limpiarAnexo(); renderAnexos();
+        msg.className = 'alert alert-success'; msg.innerText = '¡Anexo guardado!';
+        setTimeout(() => msg.style.display = 'none', 2000);
+    }
+    function editarAnexo(doc) {
+        const a = db.anexos.find(x => x.doc === doc); if (!a) return;
+        document.getElementById('anxEditDoc').value = a.doc; document.getElementById('anxTipo').value = a.tipo;
+        document.getElementById('anxDoc').value = a.doc; document.getElementById('anxNombre').value = a.nombre;
+    }
+    function eliminarAnexo(doc) {
+        confirmar(`¿Eliminar el anexo ${doc}?`, () => { db.anexos = db.anexos.filter(a => a.doc !== doc); saveDB(); renderAnexos(); });
+    }
+    function renderAnexos() {
+        const tb = document.querySelector('#anexosTable tbody'), dl = document.getElementById('anexosDatalist');
+        if (!tb) return; tb.innerHTML = ''; if (dl) dl.innerHTML = '';
+        const nomT = { P: 'Proveedor', C: 'Cliente', T: 'Trabajador', B: 'Banco', V: 'Varios' };
+        (db.anexos || []).forEach(a => {
+            tb.innerHTML += `<tr><td>${nomT[a.tipo] || a.tipo}</td><td><strong>${a.doc}</strong></td><td>${a.nombre}</td><td style="white-space:nowrap;"><button class="btn-edit" onclick="editarAnexo('${a.doc}')">Editar</button><button class="btn-del" onclick="eliminarAnexo('${a.doc}')">Eliminar</button></td></tr>`;
+            if (dl) dl.innerHTML += `<option value="${a.doc}">${a.nombre} (${nomT[a.tipo] || a.tipo})</option>`;
+        });
+    }
+
+    // --- TIPO DE CAMBIO ---
+    function buscarTC(fecha) { const f = Object.keys(db.tiposCambio).filter(k => k <= fecha).sort().pop(); return f ? db.tiposCambio[f] : null; }
+    function autoTC(idFecha, idTC, idMon) {
+        if (document.getElementById(idMon).value !== 'USD') { document.getElementById(idTC).value = 1; return; }
+        const tc = buscarTC(document.getElementById(idFecha).value);
+        if (tc) document.getElementById(idTC).value = tc;
+    }
+    function initMoneda() {
+        [['cvFecha','cvTC','cvMoneda'],['fechaOp','compTC','compMoneda']].forEach(([f,t,m]) => {
+            document.getElementById(f).addEventListener('change', () => autoTC(f,t,m));
+            document.getElementById(m).addEventListener('change', () => autoTC(f,t,m));
+        });
+    }
+    function guardarTC() {
+        const f = document.getElementById('tcFecha').value, v = parseFloat(document.getElementById('tcValor').value);
+        const msg = document.getElementById('tcMsg'); msg.style.display = 'block';
+        if (!f || !(v > 0)) { msg.className = 'alert alert-error'; msg.innerText = 'Ingresa fecha y T.C. mayor a 0.'; return; }
+        db.tiposCambio[f] = v; saveDB(); renderTC(); document.getElementById('tcValor').value = '';
+        msg.className = 'alert alert-success'; msg.innerText = '¡Tipo de cambio guardado!';
+        setTimeout(() => msg.style.display = 'none', 2000);
+    }
+    function eliminarTC(f) { confirmar(`¿Eliminar T.C. del ${f}?`, () => { delete db.tiposCambio[f]; saveDB(); renderTC(); }); }
+    function renderTC() {
+        const tb = document.querySelector('#tcTable tbody'); tb.innerHTML = '';
+        Object.keys(db.tiposCambio).sort().reverse().forEach(f => {
+            tb.innerHTML += `<tr><td>${f}</td><td class="num">${db.tiposCambio[f].toFixed(3)}</td><td><button class="btn-del" onclick="eliminarTC('${f}')">Eliminar</button></td></tr>`;
+        });
+    }
+
+    // --- DIFERENCIA DE CAMBIO ---
+    const MON_DC = ['10','12','14','16','42','43','44','45','46'];
+    function calcularDC() {
+        const mes = document.getElementById('dcMes').value, msg = document.getElementById('dcMsg');
+        msg.style.display = 'block'; msg.className = 'alert alert-error';
+        if (!mes) { msg.innerText = 'Selecciona el mes.'; return null; }
+        const fecha = finMes(mes), tc = parseFloat(document.getElementById('dcTC').value) || buscarTC(fecha);
+        if (!tc) { msg.innerText = 'No hay tipo de cambio registrado hasta el ' + fecha + '.'; return null; }
+        const sal = {};
+        db.asientos.forEach(a => {
+            if (a.fecha > fecha) return;
+            a.detalles.forEach(d => {
+                if (!MON_DC.some(p => d.cuenta.startsWith(p))) return;
+                if (d.debeUsd === undefined && d.haberUsd === undefined && !d.ajuste) return;
+                const s = sal[d.cuenta] || (sal[d.cuenta] = { usd: 0, pen: 0 });
+                s.usd += (d.debeUsd || 0) - (d.haberUsd || 0); s.pen += d.debe - d.haber;
+            });
+        });
+        const filas = [];
+        Object.keys(sal).sort().forEach(c => {
+            const ajust = +(sal[c].usd * tc).toFixed(2), dif = +(ajust - sal[c].pen).toFixed(2);
+            if (Math.abs(dif) >= 0.01) filas.push({ cuenta: c, usd: sal[c].usd, pen: sal[c].pen, ajust, dif });
+        });
+        const tb = document.querySelector('#dcTable tbody'); tb.innerHTML = '';
+        filas.forEach(f => { tb.innerHTML += `<tr><td><strong>${f.cuenta}</strong></td><td class="num">${f.usd.toFixed(2)}</td><td class="num">${f.pen.toFixed(2)}</td><td class="num">${f.ajust.toFixed(2)}</td><td class="num"><strong>${f.dif.toFixed(2)}</strong></td></tr>`; });
+        msg.className = 'alert alert-success';
+        msg.innerText = filas.length ? `T.C. cierre ${tc.toFixed(3)}: ${filas.length} cuenta(s) a ajustar.` : 'No hay diferencias de cambio por ajustar.';
+        return { mes, fecha, tc, filas };
+    }
+    function generarDC() {
+        const p = calcularDC(); if (!p || !p.filas.length) return;
+        const msg = document.getElementById('dcMsg'); msg.className = 'alert alert-error';
+        const v = validarPeriodoParaRegistro(p.fecha); if (!v.ok) { msg.innerText = v.msg; return; }
+        if (db.asientos.some(a => a.dcMes === p.mes && !a.extornado)) { msg.innerText = 'Ya existe el ajuste de ' + p.mes + '.'; return; }
+        let gan = 0, per = 0; const detalles = [];
+        p.filas.forEach(f => {
+            if (f.dif > 0) { detalles.push({ cuenta: f.cuenta, debe: f.dif, haber: 0, ajuste: true }); gan += f.dif; }
+            else { detalles.push({ cuenta: f.cuenta, debe: 0, haber: -f.dif, ajuste: true }); per += -f.dif; }
+        });
+        gan = +gan.toFixed(2); per = +per.toFixed(2);
+        if (gan > 0) detalles.push({ cuenta: '77611', debe: 0, haber: gan });
+        if (per > 0) detalles.push({ cuenta: '67611', debe: per, haber: 0 });
+        db.asientos.push({ id: Date.now(), fecha: p.fecha, subdiario: '01 - Diario', tipo: 'E', dcMes: p.mes, glosa: `AJUSTE POR DIFERENCIA DE CAMBIO AL ${p.fecha} T.C. ${p.tc.toFixed(3)}`, detalles });
+        saveDB(); refreshAll();
+        msg.className = 'alert alert-success'; msg.innerText = `¡Asiento generado! Ganancia: S/ ${gan.toFixed(2)} | Pérdida: S/ ${per.toFixed(2)}`;
+    }
+
+    // --- CENTROS DE COSTO Y CIERRE ---
+    function saldosEj(anio) {
+        const s = {};
+        db.asientos.forEach(a => {
+            if (a.fecha.slice(0, 4) !== String(anio)) return;
+            a.detalles.forEach(d => {
+                const x = s[d.cuenta] || (s[d.cuenta] = { d: 0, h: 0, du: 0, hu: 0 });
+                x.d += d.debe; x.h += d.haber; x.du += d.debeUsd || 0; x.hu += d.haberUsd || 0;
+            });
+        });
+        return s;
+    }
+    function cierreMsg(ok, txt) { const m = document.getElementById('cierreMsg'); m.style.display = 'block'; m.className = 'alert ' + (ok ? 'alert-success' : 'alert-error'); m.innerText = txt; return ok; }
+    function guardarAsientoCierre(fecha, sub, glosa, det, extra) { db.asientos.push(Object.assign({ id: Date.now(), fecha, subdiario: sub, tipo: 'E', glosa, detalles: det }, extra)); saveDB(); refreshAll(); }
+    function generarRegularizacion() {
+        const anio = String(db.ejercicio), fecha = anio + '-12-31', v = validarPeriodoParaRegistro(fecha);
+        if (!v.ok) return cierreMsg(false, v.msg);
+        if (db.asientos.some(a => a.cierreTipo === 'REG' && a.fecha.slice(0, 4) === anio && !a.extornado)) return cierreMsg(false, `La regularización de ${anio} ya existe.`);
+        const plan = getCuentasActivas(); if (!plan['89111'] || !plan['89211']) return cierreMsg(false, 'Faltan las cuentas 89111 y 89211.');
+        const s = saldosEj(anio), det = []; let res = 0;
+        Object.keys(s).sort().forEach(c => {
+            if (!['6', '7', '8', '9'].includes(c[0]) || c.startsWith('89')) return;
+            const sal = +(s[c].d - s[c].h).toFixed(2); if (!sal) return;
+            det.push(sal > 0 ? { cuenta: c, debe: 0, haber: sal } : { cuenta: c, debe: -sal, haber: 0 }); res -= sal;
+        });
+        res = +res.toFixed(2); if (!det.length) return cierreMsg(false, 'No hay saldos en cuentas 6, 7, 8 o 9.');
+        if (res > 0) det.push({ cuenta: '89111', debe: 0, haber: res }); else if (res < 0) det.push({ cuenta: '89211', debe: -res, haber: 0 });
+        guardarAsientoCierre(fecha, '99 - Cierre', `REGULARIZACION EJERCICIO ${anio}`, det, { cierre: true, cierreTipo: 'REG' });
+        cierreMsg(true, `Regularización generada. ${res >= 0 ? 'Utilidad' : 'Pérdida'}: S/ ${Math.abs(res).toFixed(2)}`);
+    }
+    function generarCierre() {
+        const anio = String(db.ejercicio), fecha = anio + '-12-31', v = validarPeriodoParaRegistro(fecha);
+        if (!v.ok) return cierreMsg(false, v.msg);
+        if (!db.asientos.some(a => a.cierreTipo === 'REG' && a.fecha.slice(0, 4) === anio && !a.extornado)) return cierreMsg(false, 'Primero genera la regularización (paso 1).');
+        if (db.asientos.some(a => a.cierreTipo === 'RES' && a.fecha.slice(0, 4) === anio && !a.extornado)) return cierreMsg(false, `El cierre de ${anio} ya existe.`);
+        const plan = getCuentasActivas(); if (!plan['59111'] || !plan['59211']) return cierreMsg(false, 'Faltan las cuentas 59111 y 59211.');
+        const s = saldosEj(anio), u = s['89111'] ? +(s['89111'].h - s['89111'].d).toFixed(2) : 0, p = s['89211'] ? +(s['89211'].d - s['89211'].h).toFixed(2) : 0;
+        let det;
+        if (u > 0) det = [{ cuenta: '89111', debe: u, haber: 0 }, { cuenta: '59111', debe: 0, haber: u }];
+        else if (p > 0) det = [{ cuenta: '59211', debe: p, haber: 0 }, { cuenta: '89211', debe: 0, haber: p }];
+        else return cierreMsg(false, 'No hay resultado en la cuenta 89.');
+        guardarAsientoCierre(fecha, '99 - Cierre', `CIERRE EJERCICIO ${anio} - TRASLADO DEL RESULTADO`, det, { cierre: true, cierreTipo: 'RES' });
+        cierreMsg(true, `Cierre generado. Resultado trasladado: S/ ${(u > 0 ? u : p).toFixed(2)}`);
+    }
+    function generarApertura() {
+        const anio = +db.ejercicio, prev = String(anio - 1), fecha = anio + '-01-01', mes = anio + '-01';
+        if (db.periodos[mes] === undefined) db.periodos[mes] = 'ABIERTO';
+        const v = validarPeriodoParaRegistro(fecha); if (!v.ok) return cierreMsg(false, v.msg);
+        if (db.asientos.some(a => a.apertura && a.fecha.slice(0, 4) === String(anio) && !a.extornado)) return cierreMsg(false, `La apertura de ${anio} ya existe.`);
+        const s = saldosEj(prev), det = [], sinCerrar = []; let td = 0, th = 0;
+        if (!Object.keys(s).length) return cierreMsg(false, `No hay asientos en ${prev}.`);
+        Object.keys(s).sort().forEach(c => {
+            const sal = +(s[c].d - s[c].h).toFixed(2), usd = +(s[c].du - s[c].hu).toFixed(2);
+            if (['6', '7', '8', '9'].includes(c[0])) { if (sal) sinCerrar.push(c); return; }
+            if (!sal) return;
+            const l = sal > 0 ? { cuenta: c, debe: sal, haber: 0 } : { cuenta: c, debe: 0, haber: -sal };
+            if (usd > 0) l.debeUsd = usd; else if (usd < 0) l.haberUsd = -usd;
+            det.push(l); td += l.debe; th += l.haber;
+        });
+        if (sinCerrar.length) return cierreMsg(false, `El ${prev} no está cerrado. Cuentas con saldo: ${sinCerrar.join(', ')}.`);
+        if (!det.length) return cierreMsg(false, 'No hay saldos de balance.');
+        if (Math.abs(td - th) > 0.005) return cierreMsg(false, `El ${prev} no cuadra.`);
+        guardarAsientoCierre(fecha, '00 - Apertura', `ASIENTO DE APERTURA EJERCICIO ${anio}`, det, { apertura: true });
+        cierreMsg(true, `Apertura ${anio} generada: ${det.length} cuentas por S/ ${td.toFixed(2)}.`);
+    }
+    function limpiarCC() { ['ccEditId', 'ccCod', 'ccNombre'].forEach(i => document.getElementById(i).value = ''); }
+    function guardarCC() {
+        const id = document.getElementById('ccEditId').value, cod = document.getElementById('ccCod').value.trim().toUpperCase(), nombre = document.getElementById('ccNombre').value.trim().toUpperCase();
+        const msg = document.getElementById('ccMsg'); msg.style.display = 'block'; msg.className = 'alert alert-error';
+        if (!/^[A-Z0-9]{1,10}$/.test(cod) || !nombre) { msg.innerText = 'Ingresa código (1-10 car.) y nombre.'; return; }
+        if (db.centrosCosto.some(c => c.cod === cod && c.cod !== id)) { msg.innerText = 'Ya existe ese código.'; return; }
+        if (id) {
+            if (cod !== id && db.asientos.some(a => a.cc === id)) { msg.innerText = 'Tiene asientos: solo puedes cambiar el nombre.'; return; }
+            const c = db.centrosCosto.find(x => x.cod === id); c.cod = cod; c.nombre = nombre;
+        } else db.centrosCosto.push({ cod, nombre });
+        saveDB(); limpiarCC(); renderCC(); msg.className = 'alert alert-success'; msg.innerText = '¡Centro de costo guardado!';
+        setTimeout(() => msg.style.display = 'none', 2000);
+    }
+    function editarCC(cod) { const c = db.centrosCosto.find(x => x.cod === cod); if (!c) return; document.getElementById('ccEditId').value = c.cod; document.getElementById('ccCod').value = c.cod; document.getElementById('ccNombre').value = c.nombre; }
+    function eliminarCC(cod) { if (db.asientos.some(a => a.cc === cod)) return alert('Tiene asientos registrados.'); confirmar(`¿Eliminar centro ${cod}?`, () => { db.centrosCosto = db.centrosCosto.filter(c => c.cod !== cod); saveDB(); renderCC(); }); }
+    function renderCC() {
+        const opts = '<option value="">(sin centro de costo)</option>' + db.centrosCosto.map(c => `<option value="${c.cod}">${c.cod} - ${c.nombre}</option>`).join('');
+        ['cvCC', 'compCC', 'editAsCC'].forEach(id => { const el = document.getElementById(id); if (!el) return; const v = el.value; el.innerHTML = opts; el.value = v; });
+        const ing = {}, gas = {};
+        asEj().forEach(a => { if (a.cierre || !a.cc) return; a.detalles.forEach(d => { if (d.cuenta[0] === '7' && !d.cuenta.startsWith('79')) ing[a.cc] = (ing[a.cc] || 0) + d.haber - d.debe; if (d.cuenta[0] === '6') gas[a.cc] = (gas[a.cc] || 0) + d.debe - d.haber; }); });
+        const tb = document.querySelector('#ccTable tbody'); tb.innerHTML = '';
+        db.centrosCosto.forEach(c => { const i = ing[c.cod] || 0, g = gas[c.cod] || 0; tb.innerHTML += `<tr><td><strong>${c.cod}</strong></td><td>${c.nombre}</td><td class="num">${i.toFixed(2)}</td><td class="num">${g.toFixed(2)}</td><td class="num"><strong>${(i - g).toFixed(2)}</strong></td><td style="white-space:nowrap;"><button class="btn-edit" onclick="editarCC('${c.cod}')">Editar</button><button class="btn-del" onclick="eliminarCC('${c.cod}')">Eliminar</button></td></tr>`; });
+        document.getElementById('cierreInfo').innerText = `Ejercicio activo: ${db.ejercicio}. Pasos 1 y 2 cierran ${db.ejercicio}. Paso 3 abre ${db.ejercicio} con saldos de ${db.ejercicio - 1}.`;
+    }
+
+    // --- DETRACCIONES, RETENCIONES Y PERCEPCIONES ---
+    const TRIB = {
+        DET_COMPRA: { nom: 'Detracción pagada', tasa: 10, red: true, sub: '21 - Bancos', gl: 'PAGO DE DETRACCION', det: (t, m) => [{ cuenta: '42121', debe: m, haber: 0 }, { cuenta: '10411', debe: 0, haber: m }] },
+        DET_VENTA: { nom: 'Detracción recibida', tasa: 10, red: true, sub: '21 - Bancos', gl: 'DEPOSITO DE DETRACCION', det: (t, m) => [{ cuenta: '10412', debe: m, haber: 0 }, { cuenta: '12121', debe: 0, haber: m }] },
+        RET_PRACT: { nom: 'Retención practicada', tasa: 3, sub: '21 - Bancos', gl: 'RETENCION IGV PRACTICADA', det: (t, m) => [{ cuenta: '42121', debe: t, haber: 0 }, { cuenta: '40114', debe: 0, haber: m }, { cuenta: '10411', debe: 0, haber: +(t - m).toFixed(2) }] },
+        RET_SUFR: { nom: 'Retención sufrida', tasa: 3, sub: '21 - Bancos', gl: 'RETENCION IGV SUFRIDA', det: (t, m) => [{ cuenta: '10411', debe: +(t - m).toFixed(2), haber: 0 }, { cuenta: '40114', debe: m, haber: 0 }, { cuenta: '12121', debe: 0, haber: t }] },
+        PER_PRACT: { nom: 'Percepción practicada', tasa: 2, sub: '01 - Diario', gl: 'PERCEPCION IGV PRACTICADA', det: (t, m) => [{ cuenta: '12121', debe: m, haber: 0 }, { cuenta: '40113', debe: 0, haber: m }] },
+        PER_SUFR: { nom: 'Percepción sufrida', tasa: 2, sub: '01 - Diario', gl: 'PERCEPCION IGV SUFRIDA', det: (t, m) => [{ cuenta: '40113', debe: m, haber: 0 }, { cuenta: '42121', debe: 0, haber: m }] }
+    };
+    function tbCalc() {
+        const c = TRIB[document.getElementById('tbTipo').value], t = parseFloat(document.getElementById('tbTotal').value) || 0, p = parseFloat(document.getElementById('tbTasa').value) || 0;
+        const m = c.red ? Math.round(t * p / 100) : +(t * p / 100).toFixed(2);
+        document.getElementById('tbMonto').value = m.toFixed(2); return m;
+    }
+    function tbCambioTipo() { document.getElementById('tbTasa').value = TRIB[document.getElementById('tbTipo').value].tasa; tbCalc(); }
+    function guardarTrib() {
+        const tipo = document.getElementById('tbTipo').value, c = TRIB[tipo], fecha = document.getElementById('tbFecha').value, doc = document.getElementById('tbDoc').value.trim().toUpperCase();
+        const t = parseFloat(document.getElementById('tbTotal').value) || 0, p = parseFloat(document.getElementById('tbTasa').value) || 0, m = tbCalc();
+        const msg = document.getElementById('tbMsg'); msg.style.display = 'block'; msg.className = 'alert alert-error';
+        if (!fecha || !doc || !(t > 0) || !(m > 0)) { msg.innerText = 'Completa fecha, documento, importe y tasa.'; return; }
+        const v = validarPeriodoParaRegistro(fecha); if (!v.ok) { msg.innerText = v.msg; return; }
+        const det = c.det(t, m), plan = getCuentasActivas(), falta = det.filter(d => !plan[d.cuenta]).map(d => d.cuenta);
+        if (falta.length) { msg.innerText = 'Faltan cuentas: ' + falta.join(', '); return; }
+        db.asientos.push({ id: Date.now(), fecha, subdiario: c.sub, tipo: 'E', trib: tipo, tribMonto: m, numDoc: doc, glosa: `${c.gl} ${m.toFixed(2)} (${p}% DE S/ ${t.toFixed(2)}) DOC ${doc}`, detalles: det });
+        saveDB(); refreshAll(); document.getElementById('tbTotal').value = ''; document.getElementById('tbDoc').value = ''; tbCalc();
+        msg.className = 'alert alert-success'; msg.innerText = `¡Asiento generado por S/ ${m.toFixed(2)}!`;
+        setTimeout(() => msg.style.display = 'none', 2500);
+    }
+    function fmtSaldo(n) { n = +n.toFixed(2); return `S/ ${Math.abs(n).toFixed(2)} ${n >= 0 ? 'D' : 'A'}`; }
+    function renderTrib() {
+        const tb = document.querySelector('#tribTable tbody'); if (!tb) return; tb.innerHTML = '';
+        const s = { '10412': 0, '40113': 0, '40114': 0 };
+        asEj().forEach(a => {
+            a.detalles.forEach(d => { if (s[d.cuenta] !== undefined) s[d.cuenta] += d.debe - d.haber; });
+            if (a.trib) tb.innerHTML += `<tr><td>${a.fecha}</td><td>${numAsiento(a)}</td><td>${TRIB[a.trib].nom}${a.extornado ? ' (extornado)' : ''}</td><td>${a.numDoc || ''}</td><td class="num">${a.tribMonto.toFixed(2)}</td></tr>`;
+        });
+        Object.keys(s).forEach(c => document.getElementById('tbSal' + c).innerText = fmtSaldo(s[c]));
+    }
+
+    // --- CUENTAS BANCARIAS, CAJA/BANCOS Y CONCILIACIÓN ---
+    function usadaCuenta(c) { return db.asientos.some(a => a.detalles.some(d => d.cuenta === c)); }
+    function saldoCuenta(codigo, hasta) {
+        let p = 0, u = 0;
+        asEj().forEach(a => { if (hasta && a.fecha > hasta) return; a.detalles.forEach(d => { if (d.cuenta === codigo) { p += d.debe - d.haber; u += (d.debeUsd || 0) - (d.haberUsd || 0); } }); });
+        return { pen: +p.toFixed(2), usd: +u.toFixed(2) };
+    }
+    function bancosLista() {
+        const lista = (db.cuentasBanco || []).map(b => ({ ...b })), regs = new Set(lista.map(b => b.cuenta)), extra = {};
+        asEj().forEach(a => a.detalles.forEach(d => { if (d.cuenta.startsWith('104') && !regs.has(d.cuenta)) extra[d.cuenta] = true; }));
+        Object.keys(extra).sort().forEach(c => lista.push({ id: 'x_' + c, virtual: true, cuenta: c, moneda: 'PEN', banco: c === '10412' ? 'BANCO DE LA NACION' : '(SIN REGISTRAR)', numero: c === '10412' ? 'DETRACCIONES' : c }));
+        return lista;
+    }
+    function limpiarBK() { ['bkEditId', 'bkBanco', 'bkNumero', 'bkCuenta'].forEach(i => document.getElementById(i).value = ''); document.getElementById('bkMoneda').value = 'PEN'; }
+    function guardarBK() {
+        const id = document.getElementById('bkEditId').value, banco = document.getElementById('bkBanco').value.trim().toUpperCase(), numero = document.getElementById('bkNumero').value.trim(), moneda = document.getElementById('bkMoneda').value, cuenta = document.getElementById('bkCuenta').value.trim();
+        const msg = document.getElementById('bkMsg'); msg.style.display = 'block'; msg.className = 'alert alert-error';
+        if (!banco || !numero) { msg.innerText = 'Ingresa banco y número.'; return; }
+        if (!/^104\d{2,5}$/.test(cuenta) || cuenta === '10412') { msg.innerText = 'Cuenta debe iniciar en 104 (5-8 dígitos, distinta a 10412).'; return; }
+        if (db.cuentasBanco.some(b => b.cuenta === cuenta && b.id !== id)) { msg.innerText = 'Ya existe esa cuenta contable.'; return; }
+        if (id) {
+            const b = db.cuentasBanco.find(x => x.id === id);
+            if (cuenta !== b.cuenta && usadaCuenta(b.cuenta)) { msg.innerText = 'Tiene movimientos: no puedes cambiar la cuenta contable.'; return; }
+            Object.assign(b, { banco, numero, moneda, cuenta });
+        } else db.cuentasBanco.push({ id: 'bk_' + Date.now(), banco, numero, moneda, cuenta });
+        ['2019', '2026'].forEach(p => { const c = db.cuentasPorPlan[p]; if (!c[cuenta]) c[cuenta] = `BANCO ${banco} CTA ${numero} (${moneda})`; });
+        saveDB(); limpiarBK(); refreshAll(); msg.className = 'alert alert-success'; msg.innerText = '¡Cuenta bancaria guardada!';
+        setTimeout(() => msg.style.display = 'none', 2000);
+    }
+    function editarBK(id) { const b = db.cuentasBanco.find(x => x.id === id); if (!b) return; document.getElementById('bkEditId').value = b.id; document.getElementById('bkBanco').value = b.banco; document.getElementById('bkNumero').value = b.numero; document.getElementById('bkMoneda').value = b.moneda; document.getElementById('bkCuenta').value = b.cuenta; }
+    function eliminarBK(id) { const b = db.cuentasBanco.find(x => x.id === id); if (!b) return; if (usadaCuenta(b.cuenta)) return alert('Tiene movimientos.'); confirmar(`¿Eliminar ${b.banco}?`, () => { db.cuentasBanco = db.cuentasBanco.filter(x => x.id !== id); saveDB(); refreshAll(); }); }
+    function renderBK() {
+        const tb = document.querySelector('#bkTable tbody'); tb.innerHTML = '';
+        db.cuentasBanco.forEach(b => { const s = saldoCuenta(b.cuenta); tb.innerHTML += `<tr><td><strong>${b.banco}</strong></td><td>${b.numero}</td><td>${b.moneda}</td><td>${b.cuenta}</td><td class="num">${b.moneda === 'USD' ? 'US$ ' + s.usd.toFixed(2) : 'S/ ' + s.pen.toFixed(2)}</td><td style="white-space:nowrap;"><button class="btn-edit" onclick="editarBK('${b.id}')">Editar</button><button class="btn-del" onclick="eliminarBK('${b.id}')">Eliminar</button></td></tr>`; });
+    }
+    function renderCajaBancos() {
+        const lista = bancosLista(), f2 = n => n.toFixed(2); let sCaja = 0, sBco = 0, t10 = 0;
+        asEj().forEach(a => a.detalles.forEach(d => {
+            if (!d.cuenta.startsWith('10')) return;
+            const mov = d.debe - d.haber; t10 += mov;
+            if (d.cuenta.startsWith('101') || d.cuenta.startsWith('102')) sCaja += mov;
+            if (d.cuenta.startsWith('104') && !d.cuenta.startsWith('10412')) sBco += mov;
+        }));
+        document.getElementById('saldoCaja').innerText = `S/ ${f2(sCaja)}`; document.getElementById('saldoBancos').innerText = `S/ ${f2(sBco)}`; document.getElementById('saldoTotal10').innerText = `S/ ${f2(t10)}`;
+        const tipo = document.getElementById('lbTipo').value, mes = document.getElementById('lbMes').value;
+        document.getElementById('lbCtaWrap').style.display = tipo === 'BANCOS' ? 'block' : 'none';
+        const sel = document.getElementById('lbCuenta'), cur = sel.value;
+        sel.innerHTML = lista.map(b => `<option value="${b.id}">${b.banco} - ${b.numero} (${b.moneda}) [${b.cuenta}]</option>`).join('');
+        if (lista.some(b => b.id === cur)) sel.value = cur;
+        const cta = tipo === 'BANCOS' ? lista.find(b => b.id === sel.value) : null, usd = !!cta && cta.moneda === 'USD';
+        const match = tipo === 'CAJA' ? (c => c.startsWith('101') || c.startsWith('102')) : (c => !!cta && c === cta.cuenta);
+        const ini = { pen: 0, usd: 0 }, filas = [];
+        asEj().forEach(a => a.detalles.forEach(d => {
+            if (!match(d.cuenta)) return; const m = a.fecha.slice(0, 7);
+            if (mes && m < mes) { ini.pen += d.debe - d.haber; ini.usd += (d.debeUsd || 0) - (d.haberUsd || 0); }
+            else if (!mes || m === mes) filas.push({ a, d });
+        }));
+        filas.sort((x, y) => x.a.fecha.localeCompare(y.a.fecha));
+        document.querySelector('#cajaBancosTable thead').innerHTML = `<tr><th>Fecha</th><th>N° Asiento</th><th>Glosa</th><th>Cta</th><th>Ingreso S/</th><th>Egreso S/</th><th>Saldo S/</th>${usd ? '<th>Ingreso US$</th><th>Egreso US$</th><th>Saldo US$</th>' : ''}</tr>`;
+        let acP = ini.pen, acU = ini.usd, tiP = 0, teP = 0, tiU = 0, teU = 0, html = '';
+        if (mes) html += `<tr class="total-row"><td colspan="4">SALDO ANTERIOR</td><td></td><td></td><td class="num">${f2(ini.pen)}</td>${usd ? `<td></td><td></td><td class="num">${f2(ini.usd)}</td>` : ''}</tr>`;
+        filas.forEach(({ a, d }) => {
+            const dU = d.debeUsd || 0, hU = d.haberUsd || 0; acP += d.debe - d.haber; tiP += d.debe; teP += d.haber; acU += dU - hU; tiU += dU; teU += hU;
+            html += `<tr><td>${a.fecha}</td><td>${numAsiento(a)}</td><td>${a.glosa}</td><td><strong>${d.cuenta}</strong></td><td class="num">${f2(d.debe)}</td><td class="num">${f2(d.haber)}</td><td class="num">${f2(acP)}</td>${usd ? `<td class="num">${f2(dU)}</td><td class="num">${f2(hU)}</td><td class="num">${f2(acU)}</td>` : ''}</tr>`;
+        });
+        if (!filas.length && !mes) html = `<tr><td colspan="${7 + (usd ? 3 : 0)}" style="text-align:center; color:#777;">Sin movimientos.</td></tr>`;
+        document.querySelector('#cajaBancosTable tbody').innerHTML = html;
+        document.querySelector('#cajaBancosTable tfoot').innerHTML = `<tr class="total-row"><td colspan="4">TOTALES / SALDO FINAL</td><td class="num">${f2(tiP)}</td><td class="num">${f2(teP)}</td><td class="num">${f2(acP)}</td>${usd ? `<td class="num">${f2(tiU)}</td><td class="num">${f2(teU)}</td><td class="num">${f2(acU)}</td>` : ''}</tr>`;
+        const rb = document.querySelector('#bancosResumenTable tbody'); rb.innerHTML = ''; const hasta = mes ? finMes(mes) : null;
+        lista.forEach(b => { const s = saldoCuenta(b.cuenta, hasta); rb.innerHTML += `<tr><td>${b.banco}</td><td>${b.numero}</td><td>${b.moneda}</td><td>${b.cuenta}</td><td class="num">${f2(s.pen)}</td><td class="num">${b.moneda === 'USD' ? f2(s.usd) : '-'}</td></tr>`; });
+        const cs = document.getElementById('cbCuenta'), cv = cs.value; cs.innerHTML = sel.innerHTML; if (lista.some(b => b.id === cv)) cs.value = cv; cargarConc();
+    }
+    function cargarConc() {
+        const id = document.getElementById('cbCuenta').value, mes = document.getElementById('cbMes').value, cta = bancosLista().find(b => b.id === id);
+        const c = (db.conciliaciones || {})[id + '|' + mes] || { ext: 0, chq: 0, dep: 0 };
+        document.getElementById('cbExtracto').value = (+c.ext).toFixed(2); document.getElementById('cbCheques').value = (+c.chq).toFixed(2); document.getElementById('cbDepositos').value = (+c.dep).toFixed(2);
+        let lib = 0; if (cta && mes) { const s = saldoCuenta(cta.cuenta, finMes(mes)); lib = cta.moneda === 'USD' ? s.usd : s.pen; }
+        document.getElementById('cbLibro').value = lib.toFixed(2); calcularConciliacion(false);
+    }
+    function calcularConciliacion(guardar = true) {
+        const lib = parseFloat(document.getElementById('cbLibro').value) || 0, ext = parseFloat(document.getElementById('cbExtracto').value) || 0;
+        const chq = parseFloat(document.getElementById('cbCheques').value) || 0, dep = parseFloat(document.getElementById('cbDepositos').value) || 0;
+        const id = document.getElementById('cbCuenta').value, mes = document.getElementById('cbMes').value, cta = bancosLista().find(b => b.id === id), sym = cta && cta.moneda === 'USD' ? 'US$' : 'S/';
+        if (guardar && cta && mes) { (db.conciliaciones = db.conciliaciones || {})[id + '|' + mes] = { ext, chq, dep }; saveDB(); }
+        const dif = +(lib - (ext - chq + dep)).toFixed(2), box = document.getElementById('cbResultado');
+        box.className = Math.abs(dif) < 0.01 ? 'alert alert-success' : 'alert alert-error';
+        box.innerText = Math.abs(dif) < 0.01 ? `¡Conciliado! Diferencia: ${sym} 0.00` : `Diferencia por conciliar: ${sym} ${dif.toFixed(2)}`;
+    }
+
+    // --- KARDEX ---
+    function prodK(k) { return (k.prod || 'MERCADERÍA GENERAL').toUpperCase(); }
+    function metodoK() { return db.kardexMetodo || 'PROM'; }
+    function ingresarK(e, cant, total, m) { e.capas.push({ cant, unit: total / cant }); e.stock += cant; e.val = +(e.val + total).toFixed(2); if (m === 'PROM') e.capas = [{ cant: e.stock, unit: e.val / e.stock }]; }
+    function consumirK(e, cant, m) {
+        let costo = 0;
+        if (m === 'PEPS') { let rest = cant; while (rest > 1e-9 && e.capas.length) { const c = e.capas[0], t = Math.min(c.cant, rest); costo += t * c.unit; c.cant -= t; rest -= t; if (c.cant <= 1e-9) e.capas.shift(); } }
+        else costo = cant * (e.stock > 0 ? e.val / e.stock : 0);
+        costo = +costo.toFixed(2); e.stock -= cant; e.val = +(e.val - costo).toFixed(2);
+        if (e.stock <= 1e-9) { e.stock = 0; e.val = 0; e.capas = []; } else if (m === 'PROM') e.capas = [{ cant: e.stock, unit: e.val / e.stock }];
+        return costo;
+    }
+    function kardexCalc(filtro) {
+        const m = metodoK(), est = {}, filas = [];
+        db.kardex.map((k, i) => ({ k, i })).sort((a, b) => (a.k.fecha || '').localeCompare(b.k.fecha || '') || a.i - b.i).forEach(({ k, i }) => {
+            const p = prodK(k), e = est[p] || (est[p] = { capas: [], stock: 0, val: 0 }), f = { origIdx: i, asId: k.asId || null, fecha: k.fecha || '-', prod: p, ec: 0, eu: 0, et: 0, sc: 0, su: 0, st: 0 };
+            if (k.tipo === 'E') { f.ec = k.cant; f.et = +(k.cant * (k.precio || 0)).toFixed(2); f.eu = k.cant > 0 ? f.et / k.cant : 0; ingresarK(e, k.cant, f.et, m); }
+            else { f.sc = k.cant; f.st = consumirK(e, k.cant, m); f.su = k.cant > 0 ? f.st / k.cant : 0; }
+            f.kc = e.stock; f.kt = e.val; f.ku = e.stock > 0 ? e.val / e.stock : 0;
+            if (!filtro || filtro === p) filas.push(f);
+        });
+        return { filas, est };
+    }
+    function eliminarKardex(idx) {
+        const k = db.kardex[idx]; if (!k) return;
+        if (k.asId && db.asientos.some(a => a.id === k.asId)) {
+            return alert('Este movimiento pertenece a un asiento de Compra/Venta. Elimínalo desde Libros SUNAT → Diario (5.1) para mantener cuadrada la cuenta 20.');
+        }
+        confirmar(`¿Eliminar este movimiento de Kardex (${prodK(k)})?`, () => {
+            db.kardex.splice(idx, 1); saveDB(); refreshAll();
+        });
+    }
+    function costoSalida(prod, cant) {
+        const e0 = kardexCalc().est[prod] || { capas: [], stock: 0, val: 0 }, e = { capas: e0.capas.map(c => ({ ...c })), stock: e0.stock, val: e0.val };
+        const costo = cant <= e0.stock + 1e-9 ? consumirK(e, cant, metodoK()) : 0;
+        return { stock: e0.stock, costo };
+    }
+    function kMsg(ok, txt) { const m = document.getElementById('kMsg'); m.style.display = 'block'; m.className = 'alert ' + (ok ? 'alert-success' : 'alert-error'); m.innerText = txt; setTimeout(() => m.style.display = 'none', 3500); }
+    function cambiarMetodoKardex() {
+        const sel = document.getElementById('kMetodo');
+        if (db.kardex.some(k => k.tipo === 'S')) { sel.value = metodoK(); return kMsg(false, 'Ya hay salidas valorizadas.'); }
+        db.kardexMetodo = sel.value; saveDB(); refreshAll();
+    }
+    function agregarKardexManual(e) {
+        e.preventDefault();
+        const prod = document.getElementById('kProd').value.trim().toUpperCase(), tipo = document.getElementById('kTipo').value;
+        const cant = parseFloat(document.getElementById('kCant').value) || 0, precio = parseFloat(document.getElementById('kPrecio').value) || 0;
+        if (!prod || !(cant > 0)) return kMsg(false, 'Ingresa producto y cantidad.');
+        if (tipo === 'S') { const st = (kardexCalc().est[prod] || { stock: 0 }).stock; if (cant > st + 1e-9) return kMsg(false, `Stock insuficiente: ${st}.`); }
+        else if (!(precio > 0)) return kMsg(false, 'Ingresa precio mayor a 0.');
+        db.kardex.push({ fecha: new Date().toISOString().split('T')[0], prod, tipo, cant, precio: tipo === 'E' ? precio : 0, manual: true });
+        saveDB(); refreshAll(); document.getElementById('kardexForm').reset();
+    }
+    function renderKardex() {
+        const sel = document.getElementById('kFiltro'), cur = sel.value, est = kardexCalc().est, prods = Object.keys(est).sort();
+        sel.innerHTML = '<option value="">Todos los productos</option>' + prods.map(p => `<option value="${p.replace(/"/g, '&quot;')}">${p}</option>`).join('');
+        sel.value = prods.includes(cur) ? cur : ''; document.getElementById('kMetodo').value = metodoK();
+        const n = x => x ? x.toFixed(2) : '-', tb = document.querySelector('#kardexTable tbody'); tb.innerHTML = '';
+        kardexCalc(sel.value).filas.forEach(f => { tb.innerHTML += `<tr><td>${f.fecha}</td><td><strong>${f.prod}</strong></td><td class="num">${f.ec || '-'}</td><td class="num">${n(f.eu)}</td><td class="num">${n(f.et)}</td><td class="num">${f.sc || '-'}</td><td class="num">${n(f.su)}</td><td class="num">${n(f.st)}</td><td class="num"><strong>${f.kc}</strong></td><td class="num">${f.ku.toFixed(2)}</td><td class="num"><strong>${f.kt.toFixed(2)}</strong></td><td><button class="btn-del" onclick="eliminarKardex(${f.origIdx})">Eliminar</button></td></tr>`; });
+        const rb = document.querySelector('#kResumenTable tbody'), rf = document.querySelector('#kResumenTable tfoot'); rb.innerHTML = ''; let tv = 0;
+        prods.forEach(p => { const e = est[p]; tv += e.val; rb.innerHTML += `<tr><td><strong>${p}</strong></td><td class="num">${e.stock}</td><td class="num">${(e.stock > 0 ? e.val / e.stock : 0).toFixed(2)}</td><td class="num">${e.val.toFixed(2)}</td></tr>`; });
+        let c20 = 0; db.asientos.forEach(a => a.detalles.forEach(d => { if (d.cuenta.startsWith('20')) c20 += d.debe - d.haber; }));
+        rf.innerHTML = `<tr class="total-row"><td colspan="3">TOTAL KARDEX (${metodoK()})</td><td class="num">${tv.toFixed(2)}</td></tr><tr><td colspan="3">Saldo contable cuenta 20</td><td class="num">${c20.toFixed(2)}</td></tr><tr class="total-row"><td colspan="3">Diferencia</td><td class="num">${(tv - c20).toFixed(2)}</td></tr>`;
+    }
+
+    // --- PLANILLA ---
+    const CFG_PLA = { afp: 12.5, onp: 13, essalud: 9, rmv: 1130, uit: 5500, af: 10 };
+    const CFG_IDS = [['cfgAfp','afp'],['cfgOnp','onp'],['cfgEssalud','essalud'],['cfgRmv','rmv'],['cfgUit','uit'],['cfgAf','af']];
+    function cfgPla() { return Object.assign({}, CFG_PLA, db.planCfg || {}); }
+    function cargarCfgPla() { if (CFG_IDS.some(([i]) => document.activeElement && document.activeElement.id === i)) return; const c = cfgPla(); CFG_IDS.forEach(([i, k]) => document.getElementById(i).value = c[k]); }
+    function guardarCfgPlan() {
+        const msg = document.getElementById('cfgMsg'); msg.style.display = 'block'; const c = {};
+        for (const [i, k] of CFG_IDS) { c[k] = parseFloat(document.getElementById(i).value); if (!(c[k] >= 0)) { msg.className = 'alert alert-error'; msg.innerText = 'Revisa los parámetros.'; return; } }
+        db.planCfg = c; saveDB(); calcularPlanilla(); msg.className = 'alert alert-success'; msg.innerText = '¡Parámetros guardados!'; setTimeout(() => msg.style.display = 'none', 2000);
+    }
+    function quintaMensual(bruto) {
+        const uit = cfgPla().uit, base = bruto * 14 - 7 * uit; if (base <= 0) return 0;
+        const tramos = [[5, 0.08], [15, 0.14], [15, 0.17], [10, 0.20], [Infinity, 0.30]]; let imp = 0, rest = base;
+        for (const [u, t] of tramos) { const m = Math.min(rest, u * uit); imp += m * t; rest -= m; if (rest <= 0) break; }
+        return +(imp / 12).toFixed(2);
+    }
+    function calcPla(sueldo, afOn, reg) {
+        const c = cfgPla(), asig = afOn ? +(c.rmv * c.af / 100).toFixed(2) : 0, bruto = +(sueldo + asig).toFixed(2);
+        const pens = +(bruto * (reg === 'ONP' ? c.onp : c.afp) / 100).toFixed(2), quinta = quintaMensual(bruto), essalud = +(bruto * c.essalud / 100).toFixed(2);
+        return { asig, bruto, pens, quinta, essalud, neto: +(bruto - pens - quinta).toFixed(2) };
+    }
+    function calcularPlanilla() {
+        const r = calcPla(parseFloat(document.getElementById('plSueldo').value) || 0, document.getElementById('plAF').value === '1', document.getElementById('plReg').value);
+        document.getElementById('plAsig').value = r.asig.toFixed(2); document.getElementById('plBruto').value = r.bruto.toFixed(2);
+        document.getElementById('plPens').value = r.pens.toFixed(2); document.getElementById('plQuinta').value = r.quinta.toFixed(2);
+        document.getElementById('plEssalud').value = r.essalud.toFixed(2); document.getElementById('plNeto').value = r.neto.toFixed(2);
+    }
+    function guardarPlanilla(e) {
+        e.preventDefault();
+        const msg = document.getElementById('plMsg'); msg.style.display = 'block'; msg.className = 'alert alert-error';
+        const mes = document.getElementById('plMes').value, nombre = document.getElementById('plNombre').value.trim().toUpperCase(), dni = document.getElementById('plDni').value.trim();
+        const sueldo = parseFloat(document.getElementById('plSueldo').value) || 0, reg = document.getElementById('plReg').value;
+        if (!mes || !/^\d{8}$/.test(dni) || !(sueldo > 0)) { msg.innerText = 'Verifica mes, DNI (8 dígitos) y sueldo.'; return; }
+        const fecha = finMes(mes), v = validarPeriodoParaRegistro(fecha); if (!v.ok) { msg.innerText = v.msg; return; }
+        if (db.planilla.some(p => p.mes === mes && p.dni === dni && db.asientos.some(a => a.id === p.asId && !a.extornado))) { msg.innerText = `${nombre} ya tiene planilla en ${mes}.`; return; }
+        const ctaPens = reg === 'ONP' ? '40321' : '40711', plan = getCuentasActivas();
+        const falta = ['62111', '62711', '40311', ctaPens, '40173', '41111', '94111', '79111'].filter(c => !plan[c]);
+        if (falta.length) { msg.innerText = 'Faltan cuentas: ' + falta.join(', '); return; }
+        const r = calcPla(sueldo, document.getElementById('plAF').value === '1', reg), tg = +(r.bruto + r.essalud).toFixed(2);
+        const det = [{ cuenta: '62111', debe: r.bruto, haber: 0 }, { cuenta: '62711', debe: r.essalud, haber: 0 }, { cuenta: '40311', debe: 0, haber: r.essalud }, { cuenta: ctaPens, debe: 0, haber: r.pens }];
+        if (r.quinta > 0) det.push({ cuenta: '40173', debe: 0, haber: r.quinta });
+        det.push({ cuenta: '41111', debe: 0, haber: r.neto }, { cuenta: '94111', debe: tg, haber: 0 }, { cuenta: '79111', debe: 0, haber: tg });
+        const asId = Date.now();
+        db.planilla.push({ id: asId + 1, asId, mes, nombre, dni, reg, sueldo, asig: r.asig, bruto: r.bruto, pens: r.pens, quinta: r.quinta, essalud: r.essalud, neto: r.neto });
+        db.asientos.push({ id: asId, fecha, subdiario: '35 - Planilla', tipo: 'P', plaMes: mes, glosa: `PROVISION PLANILLA ${mes} - ${nombre} (DNI ${dni})`, detalles: det });
+        saveDB(); refreshAll(); document.getElementById('planillaForm').reset(); document.getElementById('plMes').value = mes; calcularPlanilla();
+        msg.className = 'alert alert-success'; msg.innerText = '¡Planilla guardada y asiento generado!'; setTimeout(() => msg.style.display = 'none', 3000);
+    }
+    function eliminarPlanilla(id) {
+        const p = db.planilla.find(x => x.id === id); if (!p) return;
+        const as = p.asId ? db.asientos.find(a => a.id === p.asId) : null;
+        if (as && esMesCerrado(as.fecha)) return alert(`El mes ${as.fecha.slice(0,7)} está cerrado. Reábrelo en EE.FF. para poder eliminar.`);
+        if (as && (as.extornado || as.extornoDe)) return alert('Su asiento tiene un extorno asociado y no se puede eliminar.');
+        confirmar(`¿Eliminar la planilla de ${p.nombre} (${p.mes || ''}) y su asiento contable?`, () => {
+            db.planilla = db.planilla.filter(x => x.id !== id);
+            if (p.asId) db.asientos = db.asientos.filter(a => a.id !== p.asId);
+            saveDB(); refreshAll();
+        });
+    }
+    function renderPlanilla() {
+        cargarCfgPla();
+        const tb = document.querySelector('#planillaTable tbody'), tf = document.querySelector('#planillaTable tfoot'); tb.innerHTML = ''; let tB = 0, tP = 0, tQ = 0, tE = 0, tN = 0;
+        db.planilla.forEach(p => { const pens = p.pens ?? p.afp ?? 0, q = p.quinta ?? 0; tB += p.bruto; tP += pens; tQ += q; tE += p.essalud; tN += p.neto; tb.innerHTML += `<tr><td>${p.mes || '-'}</td><td>${p.nombre}</td><td>${p.dni}</td><td>${p.reg || 'AFP'}</td><td class="num">${p.bruto.toFixed(2)}</td><td class="num">${pens.toFixed(2)}</td><td class="num">${q.toFixed(2)}</td><td class="num">${p.essalud.toFixed(2)}</td><td class="num"><strong>${p.neto.toFixed(2)}</strong></td><td><button class="btn-del" onclick="eliminarPlanilla(${p.id})">Eliminar</button></td></tr>`; });
+        tf.innerHTML = `<tr class="total-row"><td colspan="4">TOTALES</td><td class="num">${tB.toFixed(2)}</td><td class="num">${tP.toFixed(2)}</td><td class="num">${tQ.toFixed(2)}</td><td class="num">${tE.toFixed(2)}</td><td class="num">${tN.toFixed(2)}</td><td></td></tr>`;
+        renderPagos();
+    }
+    function trabajadoresPla() { const m = {}; db.planilla.forEach(p => { m[p.dni] = p; }); return Object.values(m); }
+    function calcPago(tipo, bruto, meses) {
+        if (tipo === 'GRAT') { const ben = +(bruto * meses / 6).toFixed(2), bon = +(ben * cfgPla().essalud / 100).toFixed(2); return { ben, bon, total: +(ben + bon).toFixed(2) }; }
+        const ben = +((bruto + bruto / 6) * meses / 12).toFixed(2); return { ben, bon: 0, total: ben };
+    }
+    function filasPago() { const tipo = document.getElementById('pgTipo').value, meses = Math.min(6, Math.max(1, parseInt(document.getElementById('pgMeses').value) || 6)); return trabajadoresPla().map(p => Object.assign({ p }, calcPago(tipo, p.bruto, meses))); }
+    function renderPagos() {
+        const tb = document.querySelector('#pagoTable tbody'), tf = document.querySelector('#pagoTable tfoot'); if (!tb) return; tb.innerHTML = ''; let a = 0, b = 0, c = 0;
+        filasPago().forEach(f => { a += f.ben; b += f.bon; c += f.total; tb.innerHTML += `<tr><td>${f.p.nombre}</td><td>${f.p.dni}</td><td class="num">${f.p.bruto.toFixed(2)}</td><td class="num">${f.ben.toFixed(2)}</td><td class="num">${f.bon.toFixed(2)}</td><td class="num"><strong>${f.total.toFixed(2)}</strong></td></tr>`; });
+        tf.innerHTML = `<tr class="total-row"><td colspan="3">TOTALES</td><td class="num">${a.toFixed(2)}</td><td class="num">${b.toFixed(2)}</td><td class="num">${c.toFixed(2)}</td></tr>`;
+    }
+    function generarPago() {
+        const tipo = document.getElementById('pgTipo').value, mes = document.getElementById('pgMes').value, msg = document.getElementById('pgMsg');
+        msg.style.display = 'block'; msg.className = 'alert alert-error'; if (!mes) { msg.innerText = 'Selecciona el mes.'; return; }
+        const fecha = finMes(mes), v = validarPeriodoParaRegistro(fecha); if (!v.ok) { msg.innerText = v.msg; return; }
+        if (db.asientos.some(a => a.pagoTipo === tipo && a.pagoMes === mes && !a.extornado)) { msg.innerText = `Ya existe en ${mes}.`; return; }
+        const filas = filasPago(); if (!filas.length) { msg.innerText = 'Registra trabajadores primero.'; return; }
+        const total = +filas.reduce((s, f) => s + f.total, 0).toFixed(2), [gas, pas, nom] = tipo === 'GRAT' ? ['62141', '41141', 'GRATIFICACION'] : ['62911', '41511', 'CTS'];
+        const plan = getCuentasActivas(), falta = [gas, pas, '94111', '79111'].filter(c => !plan[c]); if (falta.length) { msg.innerText = 'Faltan cuentas: ' + falta.join(', '); return; }
+        db.asientos.push({ id: Date.now(), fecha, subdiario: '35 - Planilla', tipo: 'P', pagoTipo: tipo, pagoMes: mes, glosa: `PROVISION ${nom} ${mes}`, detalles: [{ cuenta: gas, debe: total, haber: 0 }, { cuenta: pas, debe: 0, haber: total }, { cuenta: '94111', debe: total, haber: 0 }, { cuenta: '79111', debe: 0, haber: total }] });
+        saveDB(); refreshAll(); msg.className = 'alert alert-success'; msg.innerText = `¡Asiento generado por S/ ${total.toFixed(2)}!`;
+    }
+
+    // --- ACTIVOS FIJOS Y FORMATO 7.1 ---
+    function calcularDepreciacionPreview() { const val = parseFloat(document.getElementById('afValor').value) || 0, anios = parseFloat(document.getElementById('afAnios').value) || 0; document.getElementById('afDepMensual').value = (anios > 0 ? val / (anios * 12) : 0).toFixed(2); }
+    function agregarActivoFijo(e) {
+        e.preventDefault();
+        const nom = document.getElementById('afNombre').value.trim().toUpperCase(), val = parseFloat(document.getElementById('afValor').value) || 0, anios = parseFloat(document.getElementById('afAnios').value) || 1;
+        const fecha = document.getElementById('afFecha').value || new Date().toISOString().split('T')[0];
+        db.activos.push({ id: Date.now(), nom, val, anios, fecha, depAnual: val/anios, depMensual: val/(anios*12) });
+        saveDB(); refreshAll(); const msg = document.getElementById('afMsg'); msg.style.display = 'block'; msg.className = 'alert alert-success'; msg.innerText = '¡Activo Fijo agregado!';
+        document.getElementById('activoForm').reset(); document.getElementById('afFecha').value = new Date().toISOString().split('T')[0]; calcularDepreciacionPreview(); setTimeout(() => msg.style.display = 'none', 2500);
+    }
+    function eliminarActivoFijo(id) {
+        const a = db.activos.find(x => x.id === id); if (!a) return;
+        confirmar(`¿Eliminar el activo fijo "${a.nom}"?`, () => {
+            db.activos = db.activos.filter(x => x.id !== id);
+            saveDB(); refreshAll();
+        });
+    }
+    function renderActivos() {
+        const tb = document.querySelector('#activosTable tbody'), tf = document.querySelector('#activosTable tfoot'); tb.innerHTML = ''; let tV = 0, tDA = 0, tDM = 0;
+        db.activos.forEach(a => { const anios = a.anios || 5, depAnual = a.depAnual ?? (a.val / anios), depMensual = a.depMensual ?? (depAnual / 12); tV += a.val; tDA += depAnual; tDM += depMensual; tb.innerHTML += `<tr><td>${a.nom}</td><td>${a.fecha || '-'}</td><td class="num">${a.val.toFixed(2)}</td><td class="num">${anios} años</td><td class="num">${depAnual.toFixed(2)}</td><td class="num"><strong>${depMensual.toFixed(2)}</strong></td><td><button class="btn-del" onclick="eliminarActivoFijo(${a.id})">Eliminar</button></td></tr>`; });
+        tf.innerHTML = `<tr class="total-row"><td colspan="2">TOTALES</td><td class="num">${tV.toFixed(2)}</td><td></td><td class="num">${tDA.toFixed(2)}</td><td class="num">${tDM.toFixed(2)}</td><td></td></tr>`;
+        renderDep(); renderAF71();
+    }
+    function renderDep() {
+        const mes = document.getElementById('depMes').value, tb = document.querySelector('#depTable tbody'), tf = document.querySelector('#depTable tfoot');
+        if (!tb) return 0; tb.innerHTML = ''; let tV = 0, tAc = 0, tMes = 0, tNet = 0;
+        db.activos.forEach(a => {
+            const fAdq = a.fecha || '2026-01-01', mAdq = fAdq.slice(0, 7);
+            const meses = mes && mes >= mAdq ? ((+mes.slice(0,4) - +mAdq.slice(0,4)) * 12 + (+mes.slice(5,7) - +mAdq.slice(5,7)) + 1) : 0;
+            const depM = a.depMensual ?? (a.val / ((a.anios || 5) * 12)), acum = Math.min(a.val, +(Math.max(0, meses - 1) * depM).toFixed(2));
+            const delMes = meses > 0 ? Math.min(+(a.val - acum).toFixed(2), +depM.toFixed(2)) : 0, neto = +(a.val - acum - delMes).toFixed(2);
+            tV += a.val; tAc += acum; tMes += delMes; tNet += neto;
+            tb.innerHTML += `<tr><td>${a.nom}</td><td>${fAdq}</td><td class="num">${a.val.toFixed(2)}</td><td class="num">${acum.toFixed(2)}</td><td class="num"><strong>${delMes.toFixed(2)}</strong></td><td class="num">${neto.toFixed(2)}</td></tr>`;
+        });
+        tf.innerHTML = `<tr class="total-row"><td colspan="2">TOTALES</td><td class="num">${tV.toFixed(2)}</td><td class="num">${tAc.toFixed(2)}</td><td class="num">${tMes.toFixed(2)}</td><td class="num">${tNet.toFixed(2)}</td></tr>`;
+        return +tMes.toFixed(2);
+    }
+    function generarDep() {
+        const mes = document.getElementById('depMes').value, msg = document.getElementById('depMsg'); msg.style.display = 'block'; msg.className = 'alert alert-error';
+        if (!mes) { msg.innerText = 'Selecciona el mes.'; return; }
+        const fecha = finMes(mes), v = validarPeriodoParaRegistro(fecha); if (!v.ok) { msg.innerText = v.msg; return; }
+        if (db.asientos.some(a => a.depMes === mes && !a.extornado)) { msg.innerText = `La depreciación de ${mes} ya existe.`; return; }
+        const total = renderDep(); if (!(total > 0)) { msg.innerText = 'No hay depreciación este mes.'; return; }
+        const plan = getCuentasActivas(), falta = ['68411', '39521', '94111', '79111'].filter(c => !plan[c]); if (falta.length) { msg.innerText = 'Faltan cuentas: ' + falta.join(', '); return; }
+        db.asientos.push({ id: Date.now(), fecha, subdiario: '01 - Diario', tipo: 'E', depMes: mes, glosa: `DEPRECIACION MENSUAL ACTIVOS FIJOS ${mes}`, detalles: [{ cuenta: '68411', debe: total, haber: 0 }, { cuenta: '39521', debe: 0, haber: total }, { cuenta: '94111', debe: total, haber: 0 }, { cuenta: '79111', debe: 0, haber: total }] });
+        saveDB(); refreshAll(); msg.className = 'alert alert-success'; msg.innerText = `¡Depreciación registrada por S/ ${total.toFixed(2)}!`;
+    }
+    function renderAF71() {
+        const tb = document.querySelector('#af71Table tbody'), tf = document.querySelector('#af71Table tfoot'); if (!tb) return; tb.innerHTML = ''; let tV = 0, tD = 0, tAc = 0, tN = 0;
+        const ej = +db.ejercicio;
+        // Depreciación acumulada hasta el cierre de un año (mes de compra cuenta completo, igual que la pestaña de depreciación)
+        const acumHasta = (a, anio) => {
+            const depM = a.depMensual ?? (a.val / ((a.anios || 5) * 12)), mAdq = (a.fecha || `${ej}-01-01`).slice(0, 7);
+            const meses = anio >= +mAdq.slice(0, 4) ? (anio - +mAdq.slice(0, 4)) * 12 + (12 - +mAdq.slice(5, 7)) + 1 : 0;
+            return Math.min(a.val, +(meses * depM).toFixed(2));
+        };
+        db.activos.forEach((a, i) => {
+            const anios = a.anios || 5, tasa = +(100 / anios).toFixed(2);
+            const acum = acumHasta(a, ej), depEj = +(acum - acumHasta(a, ej - 1)).toFixed(2), neto = Math.max(0, +(a.val - acum).toFixed(2));
+            tV += a.val; tD += depEj; tAc += acum; tN += neto;
+            tb.innerHTML += `<tr><td>AF-${String(i+1).padStart(3,'0')}</td><td>${a.nom}</td><td>${a.fecha || '-'}</td><td class="num">${a.val.toFixed(2)}</td><td class="num">${tasa}%</td><td class="num">${depEj.toFixed(2)}</td><td class="num">${acum.toFixed(2)}</td><td class="num"><strong>${neto.toFixed(2)}</strong></td></tr>`;
+        });
+        tf.innerHTML = `<tr class="total-row"><td colspan="3">TOTALES</td><td class="num">${tV.toFixed(2)}</td><td></td><td class="num">${tD.toFixed(2)}</td><td class="num">${tAc.toFixed(2)}</td><td class="num">${tN.toFixed(2)}</td></tr>`;
+    }
+
+    // --- CONSIGNACIONES (9.1 / 9.2) Y COSTOS (10.1 - 10.3) ---
+    function guardarConsignacion(e) {
+        e.preventDefault();
+        const rol = document.getElementById('cgRol').value, fecha = document.getElementById('cgFecha').value, doc = document.getElementById('cgDoc').value.trim().toUpperCase();
+        const ruc = document.getElementById('cgRuc').value.trim(), prod = document.getElementById('cgProd').value.trim().toUpperCase(), mov = document.getElementById('cgMov').value;
+        const cant = parseFloat(document.getElementById('cgCant').value) || 0, val = parseFloat(document.getElementById('cgVal').value) || 0;
+        db.consignaciones.push({ id: Date.now(), rol, fecha, doc, ruc, prod, mov, cant, val, total: +(cant * val).toFixed(2) });
+        saveDB(); document.getElementById('consigForm').reset(); document.getElementById('cgFecha').value = new Date().toISOString().split('T')[0]; renderConsig();
+    }
+    function eliminarConsig(id) { db.consignaciones = db.consignaciones.filter(x => x.id !== id); saveDB(); renderConsig(); }
+    function renderConsig() {
+        const tb = document.querySelector('#consigTable tbody'), tf = document.querySelector('#consigTable tfoot'); if (!tb) return; tb.innerHTML = ''; let tot = 0;
+        (db.consignaciones || []).forEach(c => { tot += c.total; tb.innerHTML += `<tr><td>${c.rol}</td><td>${c.fecha}</td><td>${c.doc}</td><td>${c.ruc}</td><td>${c.prod}</td><td>${c.mov}</td><td class="num">${c.cant}</td><td class="num">${c.total.toFixed(2)}</td><td><button class="btn-del" onclick="eliminarConsig(${c.id})">X</button></td></tr>`; });
+        tf.innerHTML = `<tr class="total-row"><td colspan="7">TOTAL CONSIGNACIONES</td><td class="num">${tot.toFixed(2)}</td><td></td></tr>`;
+    }
+    function guardarCostoProd(e) {
+        e.preventDefault();
+        const mes = document.getElementById('coMes').value, proc = document.getElementById('coProc').value.trim().toUpperCase(), unid = parseFloat(document.getElementById('coUnid').value) || 1;
+        const mat = parseFloat(document.getElementById('coMat').value) || 0, mod = parseFloat(document.getElementById('coMod').value) || 0, cif = parseFloat(document.getElementById('coCif').value) || 0;
+        const total = +(mat + mod + cif).toFixed(2);
+        db.costosProd.push({ id: Date.now(), mes, proc, unid, mat, mod, cif, total, unit: +(total / unid).toFixed(2) });
+        saveDB(); document.getElementById('costosForm').reset(); document.getElementById('coMes').value = mes; renderCostos();
+    }
+    function eliminarCostoProd(id) { db.costosProd = db.costosProd.filter(x => x.id !== id); saveDB(); renderCostos(); }
+    function renderCostos() {
+        const tb = document.querySelector('#costos101Table tbody'), tf = document.querySelector('#costos101Table tfoot'); if (!tb) return; tb.innerHTML = '';
+        let tm = 0, tmo = 0, tc = 0, tt = 0;
+        (db.costosProd || []).forEach(x => {
+            tm += x.mat; tmo += x.mod; tc += x.cif; tt += x.total;
+            tb.innerHTML += `<tr><td>${x.mes}</td><td>${x.proc}</td><td class="num">${x.mat.toFixed(2)}</td><td class="num">${x.mod.toFixed(2)}</td><td class="num">${x.cif.toFixed(2)}</td><td class="num"><strong>${x.total.toFixed(2)}</strong></td><td class="num">${x.unid}</td><td class="num">${x.unit.toFixed(2)}</td><td><button class="btn-del" onclick="eliminarCostoProd(${x.id})">X</button></td></tr>`;
+        });
+        tf.innerHTML = `<tr class="total-row"><td colspan="2">TOTALES (10.1 / 10.2)</td><td class="num">${tm.toFixed(2)}</td><td class="num">${tmo.toFixed(2)}</td><td class="num">${tc.toFixed(2)}</td><td class="num">${tt.toFixed(2)}</td><td colspan="3"></td></tr>`;
+        const b3 = document.querySelector('#costos103Table tbody'), f3 = document.querySelector('#costos103Table tfoot'); b3.innerHTML = '';
+        const plan = getCuentasActivas(), s9 = {};
+        asEj().forEach(a => a.detalles.forEach(d => { if (d.cuenta[0] === '9') { const o = s9[d.cuenta] || (s9[d.cuenta] = { d: 0, h: 0 }); o.d += d.debe; o.h += d.haber; } }));
+        let td = 0, th = 0;
+        Object.keys(s9).sort().forEach(c => { td += s9[c].d; th += s9[c].h; b3.innerHTML += `<tr><td><strong>${c}</strong></td><td>${plan[c] || ''}</td><td class="num">${s9[c].d.toFixed(2)}</td><td class="num">${s9[c].h.toFixed(2)}</td><td class="num"><strong>${(s9[c].d - s9[c].h).toFixed(2)}</strong></td></tr>`; });
+        f3.innerHTML = `<tr class="total-row"><td colspan="2">TOTAL ELEMENTO 9</td><td class="num">${td.toFixed(2)}</td><td class="num">${th.toFixed(2)}</td><td class="num">${(td - th).toFixed(2)}</td></tr>`;
+    }
+
+    // --- COMPRAS, VENTAS Y COMPROBANTES DINÁMICOS ---
+    function calcularCV() { const base = parseFloat(document.getElementById('cvBase').value) || 0, igv = base * 0.18; document.getElementById('cvIgv').value = igv.toFixed(2); document.getElementById('cvTotal').value = (base + igv).toFixed(2); }
+    function procesarCompraVenta(e) {
+        e.preventDefault();
+        const fecha = document.getElementById('cvFecha').value, msg = document.getElementById('cvMsg'); msg.style.display = 'block';
+        const valP = validarPeriodoParaRegistro(fecha); if (!valP.ok) { msg.className = 'alert alert-error'; msg.innerText = valP.msg; return; }
+        const tipo = document.getElementById('cvTipo').value, tipoDoc = document.getElementById('cvTipoDoc').value;
+        const ruc = document.getElementById('cvRuc').value.trim(), num = document.getElementById('cvNum').value.trim().toUpperCase();
+        const prod = document.getElementById('cvProd').value.trim().toUpperCase(), cant = parseFloat(document.getElementById('cvCant').value) || 1;
+        const baseOrig = parseFloat(document.getElementById('cvBase').value) || 0, moneda = document.getElementById('cvMoneda').value;
+        const tc = moneda === 'USD' ? (parseFloat(document.getElementById('cvTC').value) || 0) : 1;
+        if (moneda === 'USD' && tc <= 0) { msg.className = 'alert alert-error'; msg.innerText = 'Ingresa un tipo de cambio válido.'; return; }
+        const base = parseFloat((baseOrig * tc).toFixed(2)), igv = parseFloat((base * 0.18).toFixed(2)), total = parseFloat((base + igv).toFixed(2));
+        const esNC = tipoDoc === '07';
+        let detalles = [];
+        let kTipo = tipo === 'C' ? 'E' : 'S';
+        let kPrecio = base / cant;
+        if (!esNC) {
+            detalles = tipo === 'C'
+                ? [{ cuenta: '60111', debe: base, haber: 0 }, { cuenta: '40111', debe: igv, haber: 0 }, { cuenta: '42121', debe: 0, haber: total }, { cuenta: '20111', debe: base, haber: 0 }, { cuenta: '61111', debe: 0, haber: base }]
+                : [{ cuenta: '12121', debe: total, haber: 0 }, { cuenta: '40111', debe: 0, haber: igv }, { cuenta: '70111', debe: 0, haber: base }];
+            if (tipo === 'V') {
+                const ck = costoSalida(prod, cant);
+                if (cant > ck.stock + 1e-9) { msg.className = 'alert alert-error'; msg.innerText = `Stock insuficiente de ${prod}: disponible ${ck.stock}.`; return; }
+                if (ck.costo > 0) detalles.push({ cuenta: '69111', debe: ck.costo, haber: 0 }, { cuenta: '20111', debe: 0, haber: ck.costo });
+            }
+        } else {
+            if (tipo === 'C') {
+                const ck = costoSalida(prod, cant);
+                if (cant > ck.stock + 1e-9) { msg.className = 'alert alert-error'; msg.innerText = `Stock insuficiente de ${prod} para devolución (NC): disponible ${ck.stock}.`; return; }
+                detalles = [{ cuenta: '42121', debe: total, haber: 0 }, { cuenta: '60111', debe: 0, haber: base }, { cuenta: '40111', debe: 0, haber: igv }, { cuenta: '61111', debe: base, haber: 0 }, { cuenta: '20111', debe: 0, haber: base }];
+                kTipo = 'S';
+            } else {
+                const estP = kardexCalc().est[prod];
+                const cuEst = (estP && estP.stock > 0) ? (estP.val / estP.stock) : (base / cant);
+                const costoRev = +(cuEst * cant).toFixed(2);
+                detalles = [{ cuenta: '70111', debe: base, haber: 0 }, { cuenta: '40111', debe: igv, haber: 0 }, { cuenta: '12121', debe: 0, haber: total }];
+                if (costoRev > 0) detalles.push({ cuenta: '20111', debe: costoRev, haber: 0 }, { cuenta: '69111', debe: 0, haber: costoRev });
+                kTipo = 'E';
+                kPrecio = cuEst;
+            }
+        }
+        if (moneda === 'USD') {
+            const totalUsd = +(baseOrig * 1.18).toFixed(2);
+            detalles.forEach(d => {
+                if (d.cuenta === '12121') { if (d.debe > 0) d.debeUsd = totalUsd; else d.haberUsd = totalUsd; }
+                if (d.cuenta === '42121') { if (d.haber > 0) d.haberUsd = totalUsd; else d.debeUsd = totalUsd; }
+            });
+        }
+        const asId = Date.now();
+        db.asientos.push({ id: asId, fecha, subdiario: tipo === 'C' ? '05 - Compras' : '08 - Ventas', tipo, ruc, tipoDoc, numDoc: num, base, igv, total, moneda, tc, baseOrig, cc: document.getElementById('cvCC').value, glosa: `${esNC ? 'N/C ' : ''}${tipo === 'C' ? 'COMPRA' : 'VENTA'} ${prod} DOC ${tipoDoc}-${num} RUC ${ruc}`, detalles });
+        db.kardex.push({ id: asId + 1, asId, fecha, prod, tipo: kTipo, cant, precio: kPrecio });
+        saveDB(); refreshAll(); msg.className = 'alert alert-success'; msg.innerText = '¡Registro guardado, asiento generado y Kardex actualizado!';
+        document.getElementById('cvForm').reset(); document.getElementById('cvFecha').value = new Date().toISOString().split('T')[0];
+        document.getElementById('cvProd').value = 'Mercadería General'; document.getElementById('cvCant').value = '1'; document.getElementById('cvTC').value = '1'; calcularCV();
+        setTimeout(() => msg.style.display = 'none', 3000);
+    }
+
+    function agregarFilaAsiento(c = '', d = 0, h = 0) {
+        const tb = document.querySelector('#asientoTable tbody');
+        const desc = c ? (getCuentasActivas()[c] || '⚠️ No existe en PCGE') : '';
+        tb.insertAdjacentHTML('beforeend', `<tr>
+            <td><input type="text" class="cuenta" value="${c}" oninput="actualizarDescCta(this)"></td>
+            <td class="ctaDesc" style="font-size:0.75rem; color:#4a5568;">${desc}</td>
+            <td><input type="number" class="debe" step="0.01" value="${(+d).toFixed(2)}" oninput="calcularTotales()"></td>
+            <td><input type="number" class="haber" step="0.01" value="${(+h).toFixed(2)}" oninput="calcularTotales()"></td>
+            <td><button type="button" class="btn-del" onclick="this.closest('tr').remove(); calcularTotales();">X</button></td>
+        </tr>`);
+        calcularTotales();
+    }
+    function actualizarDescCta(inp) {
+        const c = inp.value.trim(), plan = getCuentasActivas(), td = inp.closest('tr').querySelector('.ctaDesc');
+        td.innerText = !c ? '' : (plan[c] || '⚠️ No existe en PCGE');
+        td.style.color = (!c || plan[c]) ? '#4a5568' : '#c53030';
+    }
+    function actualizarSubdiario() {
+        const t = document.getElementById('compType').value;
+        document.querySelector('#asientoTable tbody').innerHTML = '';
+        if (t === 'C') { agregarFilaAsiento('60111',1000,0); agregarFilaAsiento('40111',180,0); agregarFilaAsiento('42121',0,1180); }
+        else if (t === 'V') { agregarFilaAsiento('12121',1180,0); agregarFilaAsiento('40111',0,180); agregarFilaAsiento('70111',0,1000); }
+        else if (t === 'B') { agregarFilaAsiento('42121',2360,0); agregarFilaAsiento('10411',0,2360); }
+        else if (t === 'J') { agregarFilaAsiento('10111',1000,0); agregarFilaAsiento('12121',0,1000); }
+        else { agregarFilaAsiento('',0,0); agregarFilaAsiento('',0,0); }
+    }
+    function calcularTotales() {
+        let d = 0, h = 0;
+        document.querySelectorAll('#asientoTable .debe').forEach(i => d += parseFloat(i.value) || 0);
+        document.querySelectorAll('#asientoTable .haber').forEach(i => h += parseFloat(i.value) || 0);
+        document.getElementById('totalDebe').innerText = d.toFixed(2); document.getElementById('totalHaber').innerText = h.toFixed(2);
+    }
+    function procesarComprobante(e) {
+        e.preventDefault();
+        const fecha = document.getElementById('fechaOp').value, msg = document.getElementById('voucherMsg'); msg.style.display = 'block';
+        const valP = validarPeriodoParaRegistro(fecha); if (!valP.ok) { msg.className = 'alert alert-error'; msg.innerText = valP.msg; return; }
+        const planCtas = getCuentasActivas(), invalidas = [];
+        document.querySelectorAll('#asientoTable tbody tr').forEach(row => {
+            const cta = row.querySelector('.cuenta').value.trim(), monto = (parseFloat(row.querySelector('.debe').value) || 0) + (parseFloat(row.querySelector('.haber').value) || 0);
+            if (monto > 0 && (!cta || !planCtas[cta])) invalidas.push(cta || '(vacía)');
+        });
+        if (invalidas.length) { msg.className = 'alert alert-error'; msg.innerText = `Cuenta(s) inexistentes: ${invalidas.join(', ')}`; return; }
+        const d = parseFloat(document.getElementById('totalDebe').innerText), h = parseFloat(document.getElementById('totalHaber').innerText);
+        if (Math.abs(d - h) > 0.01 || d === 0) { msg.className = 'alert alert-error'; msg.innerText = 'Debe y Haber deben cuadrar y ser > 0.'; return; }
+        const tipo = document.getElementById('compType').value, subMap = { C:'05 - Compras', V:'08 - Ventas', B:'21 - Bancos', J:'20 - Caja', E:'01 - Diario' };
+        const doc = document.getElementById('docOp').value.trim(), ruc = document.getElementById('compRuc').value.trim();
+        const glosa = (document.getElementById('glosaOp').value + (doc ? ' - ' + doc : '')).toUpperCase();
+        const asiento = { id: Date.now(), fecha, subdiario: subMap[tipo], tipo, ruc, numDoc: doc, cc: document.getElementById('compCC').value, glosa, detalles: [] };
+        document.querySelectorAll('#asientoTable tbody tr').forEach(row => {
+            const cta = row.querySelector('.cuenta').value.trim(), vd = parseFloat(row.querySelector('.debe').value) || 0, vh = parseFloat(row.querySelector('.haber').value) || 0;
+            if (cta && (vd > 0 || vh > 0)) asiento.detalles.push({ cuenta: cta, debe: vd, haber: vh });
+        });
+        if (tipo === 'C') {
+            const yaTieneDest = asiento.detalles.some(x => x.cuenta.startsWith('9') || x.cuenta.startsWith('79') || x.cuenta.startsWith('61'));
+            if (!yaTieneDest) {
+                const destinos = [];
+                asiento.detalles.forEach(x => {
+                    if (x.cuenta[0] === '6' && !x.cuenta.startsWith('61') && !x.cuenta.startsWith('69') && x.debe > 0) {
+                        if (x.cuenta.startsWith('60')) destinos.push({ cuenta: '20111', debe: x.debe, haber: 0 }, { cuenta: '61111', debe: 0, haber: x.debe });
+                        else destinos.push({ cuenta: '94111', debe: x.debe, haber: 0 }, { cuenta: '79111', debe: 0, haber: x.debe });
+                    }
+                });
+                destinos.forEach(d => asiento.detalles.push(d));
+            }
+        }
+        const moneda = document.getElementById('compMoneda').value, tc = moneda === 'USD' ? (parseFloat(document.getElementById('compTC').value) || 0) : 1;
+        if (moneda === 'USD') {
+            if (tc <= 0) { msg.className = 'alert alert-error'; msg.innerText = 'Ingresa un tipo de cambio válido.'; return; }
+            asiento.detalles = asiento.detalles.map(x => ({ cuenta: x.cuenta, debeUsd: x.debe, haberUsd: x.haber, debe: +(x.debe * tc).toFixed(2), haber: +(x.haber * tc).toFixed(2) }));
+            const dif = +(asiento.detalles.reduce((s,x) => s + x.debe, 0) - asiento.detalles.reduce((s,x) => s + x.haber, 0)).toFixed(2);
+            if (dif !== 0 && Math.abs(dif) <= 0.05) { const u = asiento.detalles[asiento.detalles.length - 1]; if (u.haber > 0) u.haber = +(u.haber + dif).toFixed(2); else u.debe = +(u.debe - dif).toFixed(2); }
+            asiento.moneda = 'USD'; asiento.tc = tc;
+        }
+        db.asientos.push(asiento); saveDB(); refreshAll(); msg.className = 'alert alert-success'; msg.innerText = '¡Comprobante grabado!';
+        document.getElementById('voucherForm').reset(); document.getElementById('fechaOp').value = new Date().toISOString().split('T')[0]; document.getElementById('compTC').value = '1'; actualizarSubdiario();
+        setTimeout(() => msg.style.display = 'none', 3000);
+    }
+
+    // --- DIARIO, EDICIÓN Y EXTORNO ---
+    function eliminarAsiento(id) {
+        const asiento = db.asientos.find(a => a.id === id);
+        if (asiento && esMesCerrado(asiento.fecha)) return alert(`El mes ${asiento.fecha.slice(0,7)} está cerrado. Reábrelo en EE.FF. para eliminar.`);
+        if (asiento && (asiento.extornado || asiento.extornoDe)) return alert('Tiene extorno asociado y no se puede eliminar.');
+        confirmar('¿Eliminar este asiento completo (y su movimiento de Kardex/Planilla si corresponde)?', () => {
+            db.asientos = db.asientos.filter(a => a.id !== id);
+            db.kardex = db.kardex.filter(k => k.asId !== id);
+            db.planilla = db.planilla.filter(p => p.asId !== id);
+            saveDB(); refreshAll();
+        });
+    }
+    function editAsFila(c = '', d = 0, h = 0) { return `<tr><td><input type="text" class="eaCta" value="${c}"></td><td><input type="number" class="eaDebe" step="0.01" value="${(+d).toFixed(2)}"></td><td><input type="number" class="eaHaber" step="0.01" value="${(+h).toFixed(2)}"></td><td><button type="button" class="btn-del" onclick="this.closest('tr').remove()">X</button></td></tr>`; }
+    function editAsAgregarLinea() { document.querySelector('#editAsTable tbody').insertAdjacentHTML('beforeend', editAsFila()); }
+    function cerrarEdicionAsiento() { document.getElementById('editAsientoCard').style.display = 'none'; }
+    function editarAsiento(id) {
+        const a = db.asientos.find(x => x.id === id); if (!a) return;
+        if (esMesCerrado(a.fecha)) return alert('Periodo cerrado.');
+        if (a.extornado || a.extornoDe) return alert('Un asiento con extorno no se puede editar.');
+        if (a.moneda === 'USD' || a.dcMes || a.depMes || a.plaMes || a.pagoTipo) return alert('Asiento en dólares o automático: extórnalo y vuelve a generarlo.');
+        document.getElementById('editAsId').value = a.id; document.getElementById('editAsTitulo').innerText = `Editando asiento ${numAsiento(a)}`;
+        document.getElementById('editAsFecha').value = a.fecha; document.getElementById('editAsGlosa').value = a.glosa; document.getElementById('editAsCC').value = a.cc || '';
+        document.querySelector('#editAsTable tbody').innerHTML = a.detalles.map(d => editAsFila(d.cuenta, d.debe, d.haber)).join('');
+        document.getElementById('editAsMsg').style.display = 'none';
+        const card = document.getElementById('editAsientoCard'); card.style.display = 'block'; card.scrollIntoView({ behavior: 'smooth' });
+    }
+    function guardarEdicionAsiento() {
+        const a = db.asientos.find(x => x.id === +document.getElementById('editAsId').value); if (!a) return;
+        const msg = document.getElementById('editAsMsg'); msg.style.display = 'block'; msg.className = 'alert alert-error';
+        const fecha = document.getElementById('editAsFecha').value, glosa = document.getElementById('editAsGlosa').value.trim().toUpperCase();
+        if (!fecha || !glosa) { msg.innerText = 'Ingresa fecha y glosa.'; return; }
+        const v = validarPeriodoParaRegistro(fecha); if (!v.ok) { msg.innerText = v.msg; return; }
+        const plan = getCuentasActivas(), det = [], malas = [];
+        document.querySelectorAll('#editAsTable tbody tr').forEach(r => {
+            const c = r.querySelector('.eaCta').value.trim(), d = parseFloat(r.querySelector('.eaDebe').value) || 0, h = parseFloat(r.querySelector('.eaHaber').value) || 0;
+            if (!c && !d && !h) return; if (!plan[c]) malas.push(c || '(vacía)'); det.push({ cuenta: c, debe: +d.toFixed(2), haber: +h.toFixed(2) });
+        });
+        if (malas.length) { msg.innerText = 'Cuentas inexistentes: ' + malas.join(', '); return; }
+        if (det.length < 2) { msg.innerText = 'Necesita al menos 2 líneas.'; return; }
+        const td = det.reduce((s, x) => s + x.debe, 0), th = det.reduce((s, x) => s + x.haber, 0);
+        if (td === 0 || Math.abs(td - th) > 0.005) { msg.innerText = `No cuadra: Debe ${td.toFixed(2)} / Haber ${th.toFixed(2)}`; return; }
+        if (fecha.slice(0, 7) !== a.fecha.slice(0, 7)) delete a.corr;
+        a.fecha = fecha; a.glosa = glosa; a.cc = document.getElementById('editAsCC').value; a.detalles = det;
+        delete a.base; delete a.igv; delete a.total; saveDB(); cerrarEdicionAsiento(); refreshAll();
+    }
+    function extornarAsiento(id) {
+        const a = db.asientos.find(x => x.id === id); if (!a) return;
+        if (a.extornado || a.extornoDe) return alert('No se puede extornar este asiento.');
+        dialogo('Fecha del extorno (AAAA-MM-DD):', { input: true, def: new Date().toISOString().split('T')[0] }, f => {
+        if (!f) return;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || f < a.fecha) return alert('Fecha inválida.');
+        const v = validarPeriodoParaRegistro(f); if (!v.ok) return alert(v.msg);
+        const ex = { id: Date.now(), fecha: f, subdiario: a.subdiario, tipo: a.tipo, extornoDe: a.id, glosa: `EXTORNO ${numAsiento(a)} - ${a.glosa}`, detalles: a.detalles.map(d => ({ ...d, debe: d.haber, haber: d.debe, debeUsd: d.haberUsd, haberUsd: d.debeUsd })) };
+        if (a.moneda === 'USD') { ex.moneda = 'USD'; ex.tc = a.tc; }
+        a.extornado = ex.id; db.asientos.push(ex);
+        const kx = db.kardex.find(k => k.asId === a.id);
+        if (kx) db.kardex.push({ id: ex.id + 1, asId: ex.id, fecha: f, prod: kx.prod, tipo: kx.tipo === 'E' ? 'S' : 'E', cant: kx.cant, precio: kx.precio });
+        saveDB(); refreshAll();
+        });
+    }
+    function renderDiario() {
+        numerarPendientes(); const tb = document.querySelector('#ledgerTable tbody'); tb.innerHTML = '';
+        asEj().forEach(a => a.detalles.forEach((d, idx) => {
+            let accion = '', num = '';
+            if (idx === 0) {
+                num = `<strong>${numAsiento(a)}</strong>`;
+                if (esMesCerrado(a.fecha)) accion = `<span class="badge-lock">🔒 Cerrado</span>`;
+                else if (a.extornado) accion = `<span class="badge-lock">Extornado</span>`;
+                else if (a.extornoDe) accion = `<span class="badge">Extorno</span>`;
+                else accion = `<button class="btn-edit" onclick="editarAsiento(${a.id})">Editar</button><button class="btn-use" onclick="extornarAsiento(${a.id})">Extornar</button><button class="btn-del" onclick="eliminarAsiento(${a.id})">Eliminar</button>`;
+            }
+            tb.innerHTML += `<tr><td>${num}</td><td>${a.fecha}</td><td>${a.subdiario.slice(0,2)}</td><td>${a.glosa}</td><td><strong>${d.cuenta}</strong></td><td class="num">${d.debe.toFixed(2)}</td><td class="num">${d.haber.toFixed(2)}</td><td style="white-space:nowrap;">${accion}</td></tr>`;
+        }));
+    }
+
+    // --- INVENTARIOS Y BALANCES (SUB-FORMATOS 3.1 AL 3.20) ---
+    function renderInvBalSub() {
+        const fmt = document.getElementById('invBalFormato')?.value || '3.1';
+        const th = document.querySelector('#invBalTable thead'), tb = document.querySelector('#invBalTable tbody'), tf = document.querySelector('#invBalTable tfoot');
+        const descBox = document.getElementById('invBalSubDesc'); if (!tb) return;
+        const plan = getCuentasActivas(), s = {};
+        asEj().forEach(a => a.detalles.forEach(d => { const o = s[d.cuenta] || (s[d.cuenta] = { d: 0, h: 0 }); o.d += d.debe; o.h += d.haber; }));
+
+        if (fmt === '3.17') { descBox.innerText = 'Muestra el Balance de Comprobación completo (ver pestaña EE.FF.).'; th.innerHTML = document.querySelector('#bcTable thead').innerHTML; tb.innerHTML = document.querySelector('#bcTable tbody').innerHTML; tf.innerHTML = document.querySelector('#bcTable tfoot').innerHTML; return; }
+        if (fmt === '3.18') { descBox.innerText = 'Estado de Flujos de Efectivo (método directo).'; th.innerHTML = document.querySelector('#flujoTable thead').innerHTML; tb.innerHTML = document.querySelector('#flujoTable tbody').innerHTML; tf.innerHTML = ''; return; }
+        if (fmt === '3.19') { descBox.innerText = 'Estado de Cambios en el Patrimonio Neto.'; th.innerHTML = document.querySelector('#ecpnTable thead').innerHTML; tb.innerHTML = document.querySelector('#ecpnTable tbody').innerHTML; tf.innerHTML = document.querySelector('#ecpnTable tfoot').innerHTML; return; }
+        if (fmt === '3.20') { descBox.innerText = 'Estado de Resultados (Ganancias y Pérdidas).'; th.innerHTML = document.querySelector('#erTable thead').innerHTML; tb.innerHTML = document.querySelector('#erTable tbody').innerHTML; tf.innerHTML = ''; return; }
+
+        const prefMap = {
+            '3.1': ['1','2','3','4','5'], '3.2': ['10'], '3.3': ['12'], '3.4': ['14'], '3.5': ['16'],
+            '3.6': ['19'], '3.7': ['20','21'], '3.8': ['30','31'], '3.9': ['34'], '3.10': ['40'],
+            '3.11': ['41'], '3.12': ['42'], '3.13': ['46'], '3.14': ['47','48'], '3.15': ['49'], '3.16': ['50']
+        };
+        const prefs = prefMap[fmt] || ['1','2','3','4','5'];
+        descBox.innerText = `Formato ${fmt} — Cuentas SUNAT incluidas: ${prefs.join(', ')}`;
+        th.innerHTML = `<tr><th>Cuenta</th><th>Descripción</th><th>Debe</th><th>Haber</th><th>Saldo Deudor</th><th>Saldo Acreedor</th></tr>`;
+        tb.innerHTML = ''; let tD = 0, tH = 0, tSD = 0, tSA = 0;
+        Object.keys(s).sort().forEach(c => {
+            if (!prefs.some(p => c.startsWith(p))) return;
+            const d = s[c].d, h = s[c].h, sd = d > h ? d - h : 0, sa = h > d ? h - d : 0;
+            tD += d; tH += h; tSD += sd; tSA += sa;
+            tb.innerHTML += `<tr><td><strong>${c}</strong></td><td>${plan[c] || ''}</td><td class="num">${d.toFixed(2)}</td><td class="num">${h.toFixed(2)}</td><td class="num">${sd.toFixed(2)}</td><td class="num">${sa.toFixed(2)}</td></tr>`;
+        });
+        if (!tb.innerHTML) tb.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#777;">Sin movimientos registrados para el Formato ${fmt}.</td></tr>`;
+        tf.innerHTML = `<tr class="total-row"><td colspan="2">TOTAL FORMATO ${fmt}</td><td class="num">${tD.toFixed(2)}</td><td class="num">${tH.toFixed(2)}</td><td class="num">${tSD.toFixed(2)}</td><td class="num">${tSA.toFixed(2)}</td></tr>`;
+    }
+
+    // --- ESTADOS FINANCIEROS (ER, BG, FLUJO, ECPN, BC) ---
+    function tasaIR() { return db.tasaIR ?? 29.5; }
+    function guardarTasaIR() { const v = parseFloat(document.getElementById('erTasa').value); if (!(v >= 0 && v <= 100)) return; db.tasaIR = v; saveDB(); renderER(); }
+    function erDatos(mes) {
+        const s = {};
+        asEj().forEach(a => { if (a.cierre || (mes && a.fecha.slice(0, 7) > mes)) return; a.detalles.forEach(d => { if (['6', '7', '8'].includes(d.cuenta[0])) s[d.cuenta] = (s[d.cuenta] || 0) + d.debe - d.haber; }); });
+        const D = pre => Object.keys(s).filter(c => pre.some(p => c.startsWith(p))).reduce((x, c) => x + s[c], 0), r = {};
+        r.ventasBrutas = -D(['70']); r.descuentos = D(['74']); r.ventasNetas = r.ventasBrutas - r.descuentos;
+        r.costoVentas = D(['69']); r.utilBruta = r.ventasNetas - r.costoVentas;
+        r.compras = D(['60', '61']); r.personal = D(['62']); r.servicios = D(['63']); r.tributos = D(['64']); r.gestion = D(['65']); r.deterioro = D(['66', '68']);
+        r.gastosOp = r.compras + r.personal + r.servicios + r.tributos + r.gestion + r.deterioro;
+        r.otrosIng = -D(['71', '72', '73', '75', '76', '78']); r.utilOp = r.utilBruta - r.gastosOp + r.otrosIng;
+        r.ingFin = -(D(['77']) - D(['776'])); r.gastosFin = D(['67']) - D(['676']); r.difCambio = -(D(['776']) + D(['676']));
+        r.antesIR = r.utilOp + r.ingFin - r.gastosFin + r.difCambio; r.irReg = D(['88']);
+        return r;
+    }
+    function renderER() {
+        const inp = document.getElementById('erTasa'); if (document.activeElement !== inp) inp.value = tasaIR();
+        const r = erDatos(document.getElementById('erMes').value), f = n => n.toFixed(2), pct = n => r.ventasNetas ? (n / r.ventasNetas * 100).toFixed(1) + '%' : '-';
+        const fila = (t, n, tot, ind) => `<tr${tot ? ' class="total-row"' : ''}><td${ind ? ' style="padding-left:1.5rem;"' : ''}>${t}</td><td class="num">${f(n)}</td><td class="num">${pct(n)}</td></tr>`;
+        const reg = r.irReg > 0, ir = reg ? r.irReg : Math.max(0, r.antesIR) * tasaIR() / 100, neta = r.antesIR - ir;
+        document.querySelector('#erTable tbody').innerHTML =
+            fila('Ventas brutas (70)', r.ventasBrutas, 0, 1) + fila('(-) Descuentos (74)', r.descuentos, 0, 1) + fila('VENTAS NETAS', r.ventasNetas, 1) +
+            fila('(-) COSTO DE VENTAS (69)', r.costoVentas) + fila('UTILIDAD BRUTA', r.utilBruta, 1) +
+            fila('Compras y var. existencias (60, 61)', r.compras, 0, 1) + fila('Gastos de personal (62)', r.personal, 0, 1) +
+            fila('Servicios de terceros (63)', r.servicios, 0, 1) + fila('Tributos (64)', r.tributos, 0, 1) +
+            fila('Otros gastos de gestión (65)', r.gestion, 0, 1) + fila('Depreciación y deterioro (66, 68)', r.deterioro, 0, 1) +
+            fila('(-) TOTAL GASTOS OPERATIVOS', r.gastosOp, 1) + fila('(+) Otros ingresos (71-78)', r.otrosIng) + fila('UTILIDAD OPERATIVA', r.utilOp, 1) +
+            fila('(+) Ingresos financieros (77)', r.ingFin) + fila('(-) Gastos financieros (67)', r.gastosFin) + fila('(+/-) Diferencia de cambio (776/676)', r.difCambio) +
+            fila('RESULTADO ANTES DE IMPUESTOS', r.antesIR, 1) + fila(`(-) Impuesto a la renta ${tasaIR()}% (${reg ? 'registrado' : 'estimado'})`, ir) +
+            fila(neta >= 0 ? 'UTILIDAD NETA DEL EJERCICIO' : 'PÉRDIDA NETA DEL EJERCICIO', neta, 1);
+    }
+    function generarIR() {
+        const anio = String(db.ejercicio), fecha = anio + '-12-31', msg = document.getElementById('erMsg'); msg.style.display = 'block'; msg.className = 'alert alert-error';
+        const v = validarPeriodoParaRegistro(fecha); if (!v.ok) { msg.innerText = v.msg; return; }
+        if (db.asientos.some(a => a.irAnio === anio && !a.extornado)) { msg.innerText = `El IR de ${anio} ya existe.`; return; }
+        const plan = getCuentasActivas(), falta = ['88111', '40171'].filter(c => !plan[c]); if (falta.length) { msg.innerText = 'Faltan cuentas: ' + falta.join(', '); return; }
+        const r = erDatos(''); if (!(r.antesIR > 0)) { msg.innerText = 'No hay utilidad antes de impuestos.'; return; }
+        const imp = +(r.antesIR * tasaIR() / 100).toFixed(2);
+        db.asientos.push({ id: Date.now(), fecha, subdiario: '01 - Diario', tipo: 'E', irAnio: anio, glosa: `PROVISION IMPUESTO A LA RENTA ${anio}`, detalles: [{ cuenta: '88111', debe: imp, haber: 0 }, { cuenta: '40171', debe: 0, haber: imp }] });
+        saveDB(); refreshAll(); msg.className = 'alert alert-success'; msg.innerText = `¡Asiento generado por S/ ${imp.toFixed(2)}!`;
+    }
+    function baseBG(c) { const e = c[0], g = c.slice(0, 2); if (e === '1') return g === '17' ? 'NC' : 'C'; if (e === '2') return 'C'; if (e === '3') return 'NC'; if (e === '4') return (g === '48' || g === '49') ? 'NC' : 'C'; return null; }
+    function clasifBG(c) { if (c[0] === '5') return 'PAT'; const b = baseBG(c); return b ? ((db.bgOver || {})[c] || b) : null; }
+    function toggleBG() {
+        const c = document.getElementById('bgCta').value.trim(), cur = c ? clasifBG(c) : null;
+        if (!cur || cur === 'PAT') return alert('Indica una cuenta de los elementos 1 al 4.');
+        const nuevo = cur === 'C' ? 'NC' : 'C'; db.bgOver = db.bgOver || {};
+        if (nuevo === baseBG(c)) delete db.bgOver[c]; else db.bgOver[c] = nuevo;
+        saveDB(); document.getElementById('bgCta').value = ''; renderBG();
+    }
+    function renderBG() {
+        const mes = document.getElementById('bgMes').value, plan = getCuentasActivas(), s = {};
+        asEj().forEach(a => { if (mes && a.fecha.slice(0, 7) > mes) return; a.detalles.forEach(d => { const x = s[d.cuenta] || (s[d.cuenta] = { d: 0, h: 0 }); x.d += d.debe; x.h += d.haber; }); });
+        const G = { AC: [], ANC: [], PC: [], PNC: [], PAT: [] }; let res = 0;
+        Object.keys(s).sort().forEach(c => {
+            const net = +(s[c].d - s[c].h).toFixed(2);
+            if (['6', '7', '8', '9'].includes(c[0])) { res -= net; return; }
+            const cl = clasifBG(c); if (!cl || Math.abs(net) < 0.005) return;
+            if (cl === 'PAT') { G.PAT.push([c, -net]); return; }
+            if (c[0] !== '4' || net > 0) G[cl === 'C' ? 'AC' : 'ANC'].push([c, net]); else G[cl === 'C' ? 'PC' : 'PNC'].push([c, -net]);
+        });
+        res = +res.toFixed(2);
+        const f = n => n.toFixed(2), sum = g => +G[g].reduce((x, r) => x + r[1], 0).toFixed(2);
+        const det = g => G[g].map(([c, n]) => `<tr><td><strong>${c}</strong></td><td>${plan[c] || ''}</td><td class="num">${f(n)}</td></tr>`).join('') || `<tr><td colspan="3" style="color:#777;">Sin saldos</td></tr>`;
+        const ttl = (t, n) => `<tr class="total-row"><td colspan="2">${t}</td><td class="num">${f(n)}</td></tr>`;
+        const hd = t => `<tr><td colspan="3" style="background:#e2e8f0; font-weight:bold;">${t}</td></tr>`;
+        const ac = sum('AC'), anc = sum('ANC'), pc = sum('PC'), pnc = sum('PNC'), pat = +(sum('PAT') + res).toFixed(2);
+        const act = +(ac + anc).toFixed(2), pas = +(pc + pnc).toFixed(2), tpp = +(pas + pat).toFixed(2);
+        document.querySelector('#esfTable tbody').innerHTML =
+            hd('ACTIVO CORRIENTE') + det('AC') + ttl('Total activo corriente', ac) + hd('ACTIVO NO CORRIENTE') + det('ANC') + ttl('Total activo no corriente', anc) + ttl('TOTAL ACTIVO', act) +
+            hd('PASIVO CORRIENTE') + det('PC') + ttl('Total pasivo corriente', pc) + hd('PASIVO NO CORRIENTE') + det('PNC') + ttl('Total pasivo no corriente', pnc) + ttl('TOTAL PASIVO', pas) +
+            hd('PATRIMONIO') + det('PAT') + `<tr><td colspan="2">Resultado del ejercicio</td><td class="num">${f(res)}</td></tr>` + ttl('Total patrimonio', pat) + ttl('TOTAL PASIVO + PATRIMONIO', tpp) +
+            hd('INDICADORES') + `<tr><td colspan="2">Capital de trabajo</td><td class="num">${f(ac - pc)}</td></tr><tr><td colspan="2">Liquidez corriente</td><td class="num">${pc > 0 ? (ac / pc).toFixed(2) : '-'}</td></tr>`;
+        const cuadra = Math.abs(act - tpp) < 0.01, bg = document.getElementById('bgStatus');
+        bg.className = cuadra ? 'alert alert-success' : 'alert alert-error';
+        bg.innerText = cuadra ? '✓ Cuadrado: Activo = Pasivo + Patrimonio' : `Diferencia: S/ ${f(act - tpp)}`;
+        const o = db.bgOver || {}, ks = Object.keys(o);
+        document.getElementById('bgOverInfo').innerText = ks.length ? 'Reclasificadas: ' + ks.map(c => `${c} → ${o[c] === 'C' ? 'corriente' : 'no corriente'}`).join(', ') : 'Sin reclasificaciones manuales.';
+    }
+    const ACT_NOM = { O: 'Operación', I: 'Inversión', F: 'Financiamiento' };
+    function esEfec(c) { return c.startsWith('10'); }
+    function efectivoAsiento(a) { return +a.detalles.filter(d => esEfec(d.cuenta)).reduce((s, d) => s + d.debe - d.haber, 0).toFixed(2); }
+    function actividadAuto(a) {
+        const ctr = a.detalles.filter(d => !esEfec(d.cuenta)).map(d => d.cuenta);
+        if (ctr.some(c => c[0] === '3' && !c.startsWith('39'))) return 'I';
+        if (ctr.some(c => c[0] === '5' || c.startsWith('44') || c.startsWith('45'))) return 'F';
+        return 'O';
+    }
+    function setActividad(id, v) { const a = db.asientos.find(x => x.id === id); if (!a) return; if (v) a.actividad = v; else delete a.actividad; saveDB(); renderFlujo(); }
+    function flujoDatos(mes) {
+        const r = { ini: 0, fin: 0, dc: 0, O: {}, I: {}, F: {} };
+        asEj().forEach(a => {
+            if (mes && a.fecha.slice(0, 7) > mes) return;
+            const ef = efectivoAsiento(a); if (!ef) return; r.fin += ef;
+            if (a.apertura) { r.ini += ef; return; } if (a.dcMes) { r.dc += ef; return; }
+            const act = a.actividad || actividadAuto(a); let best = null;
+            a.detalles.forEach(d => { if (esEfec(d.cuenta)) return; const m = Math.abs(d.debe - d.haber); if (!best || m > best.m) best = { c: d.cuenta, m }; });
+            const k = best ? best.c : '10'; r[act][k] = (r[act][k] || 0) + ef;
+        });
+        return r;
+    }
+    function renderFlujo() {
+        const mes = document.getElementById('flMes').value, plan = getCuentasActivas(), r = flujoDatos(mes), f = n => n.toFixed(2);
+        let html = '', total = 0;
+        ['O', 'I', 'F'].forEach(k => {
+            const keys = Object.keys(r[k]).sort(); let sub = 0;
+            html += `<tr><td colspan="2" style="background:#e2e8f0; font-weight:bold;">ACTIVIDADES DE ${ACT_NOM[k].toUpperCase()}</td></tr>`;
+            keys.forEach(c => { const n = +r[k][c].toFixed(2); sub += n; html += `<tr><td style="padding-left:1.5rem;">${n >= 0 ? '(+) Cobros' : '(−) Pagos'} - ${c} ${plan[c] || ''}</td><td class="num">${f(n)}</td></tr>`; });
+            if (!keys.length) html += `<tr><td colspan="2" style="color:#777;">Sin movimientos</td></tr>`;
+            sub = +sub.toFixed(2); total += sub; html += `<tr class="total-row"><td>Flujo neto de ${ACT_NOM[k].toLowerCase()}</td><td class="num">${f(sub)}</td></tr>`;
+        });
+        html += `<tr class="total-row"><td>VARIACIÓN NETA DE EFECTIVO</td><td class="num">${f(+total.toFixed(2))}</td></tr><tr><td>(+/−) Diferencia de cambio</td><td class="num">${f(r.dc)}</td></tr><tr><td>(+) Saldo inicial</td><td class="num">${f(r.ini)}</td></tr><tr class="total-row"><td>SALDO FINAL DE EFECTIVO (10)</td><td class="num">${f(r.fin)}</td></tr>`;
+        document.querySelector('#flujoTable tbody').innerHTML = html;
+        const tb = document.querySelector('#flActTable tbody'); tb.innerHTML = '';
+        asEj().forEach(a => {
+            if (a.apertura || a.dcMes || (mes && a.fecha.slice(0, 7) > mes)) return;
+            const ef = efectivoAsiento(a); if (!ef) return; const cur = a.actividad || '', auto = actividadAuto(a);
+            tb.innerHTML += `<tr><td>${a.fecha}</td><td>${numAsiento(a)}</td><td>${a.glosa}</td><td class="num">${f(ef)}</td><td><select onchange="setActividad(${a.id}, this.value)"><option value=""${!cur ? ' selected' : ''}>Auto (${ACT_NOM[auto]})</option><option value="O"${cur === 'O' ? ' selected' : ''}>Operación</option><option value="I"${cur === 'I' ? ' selected' : ''}>Inversión</option><option value="F"${cur === 'F' ? ' selected' : ''}>Financiamiento</option></select></td></tr>`;
+        });
+    }
+    function renderECPN() {
+        const plan = getCuentasActivas(), pat = {}; let resEj = 0;
+        asEj().forEach(a => a.detalles.forEach(d => {
+            if (d.cuenta[0] === '5') { const p = pat[d.cuenta] || (pat[d.cuenta] = { ini: 0, mov: 0 }); const n = d.haber - d.debe; if (a.apertura) p.ini += n; else p.mov += n; }
+            if (['6', '7', '8', '9'].includes(d.cuenta[0]) && !a.cierre) resEj += d.haber - d.debe;
+        }));
+        const tb = document.querySelector('#ecpnTable tbody'), tf = document.querySelector('#ecpnTable tfoot'); if (!tb) return; tb.innerHTML = '';
+        let tI = 0, tM = 0, tF = 0;
+        Object.keys(pat).sort().forEach(c => { const ini = pat[c].ini, mov = pat[c].mov, fin = ini + mov; tI += ini; tM += mov; tF += fin; tb.innerHTML += `<tr><td><strong>${c}</strong></td><td>${plan[c] || ''}</td><td class="num">${ini.toFixed(2)}</td><td class="num">${mov.toFixed(2)}</td><td class="num"><strong>${fin.toFixed(2)}</strong></td></tr>`; });
+        tM += resEj; tF += resEj;
+        tb.innerHTML += `<tr><td><strong>89</strong></td><td>Resultado del Ejercicio</td><td class="num">0.00</td><td class="num">${resEj.toFixed(2)}</td><td class="num"><strong>${resEj.toFixed(2)}</strong></td></tr>`;
+        tf.innerHTML = `<tr class="total-row"><td colspan="2">TOTAL PATRIMONIO NETO</td><td class="num">${tI.toFixed(2)}</td><td class="num">${tM.toFixed(2)}</td><td class="num">${tF.toFixed(2)}</td></tr>`;
+    }
+    function renderEEFF() {
+        const saldos = {};
+        asEj().forEach(a => a.detalles.forEach(d => { if (!saldos[d.cuenta]) saldos[d.cuenta] = { d:0, h:0 }; saldos[d.cuenta].d += d.debe; saldos[d.cuenta].h += d.haber; }));
+        const bcB = document.querySelector('#bcTable tbody'), bcF = document.querySelector('#bcTable tfoot'); bcB.innerHTML = ''; let sD=0, sH=0, sSD=0, sSA=0;
+        Object.keys(saldos).sort().forEach(c => {
+            const d = saldos[c].d, h = saldos[c].h, sd = d > h ? d - h : 0, sa = h > d ? h - d : 0; sD+=d; sH+=h; sSD+=sd; sSA+=sa;
+            bcB.innerHTML += `<tr><td><strong>${c}</strong></td><td class="num">${d.toFixed(2)}</td><td class="num">${h.toFixed(2)}</td><td class="num">${sd.toFixed(2)}</td><td class="num">${sa.toFixed(2)}</td></tr>`;
+        });
+        bcF.innerHTML = `<tr class="total-row"><td>TOTAL</td><td class="num">${sD.toFixed(2)}</td><td class="num">${sH.toFixed(2)}</td><td class="num">${sSD.toFixed(2)}</td><td class="num">${sSA.toFixed(2)}</td></tr>`;
+        renderER(); renderBG(); renderFlujo(); renderECPN(); renderInvBalSub();
+    }
+
+    // --- PLE SUNAT ---
+    function pleFecha(f) { return f ? f.split('-').reverse().join('/') : ''; }
+    function pleTipoDoc(d) { d = (d || '').trim(); return d.length === 11 ? '6' : d.length === 8 ? '1' : '0'; }
+    function pleSerieNum(a) { const p = (a.numDoc || '').split('-'); return p.length > 1 ? [p[0], p.slice(1).join('-')] : ['', p[0] || '']; }
+    function pleNombre(doc, def) { const x = (db.anexos || []).find(z => z.doc === doc); return x ? x.nombre : def; }
+    function pleTxt(s) { return String(s || '').replace(/[|\r\n]/g, ' ').slice(0, 200); }
+    function pleCuo(a) { return numAsiento(a).replace(/-/g, ''); }
+    function plePref(a) { return a.apertura ? 'A' : a.cierre ? 'C' : 'M'; }
+    function pleLinea(n, campos) { const r = Array(n).fill(''); Object.keys(campos).forEach(k => { r[k - 1] = campos[k]; }); return r.join('|') + '|'; }
+    function pleAsiento(a, d, n, periodo) {
+        const sn = pleSerieNum(a);
+        return pleLinea(21, { 1: periodo, 2: pleCuo(a), 3: plePref(a) + String(n).padStart(9, '0'), 4: d.cuenta, 6: a.cc || '', 7: a.moneda || 'PEN', 8: a.ruc ? pleTipoDoc(a.ruc) : '', 9: a.ruc || '', 10: a.tipoDoc || '00', 11: sn[0], 12: sn[1] || '0', 13: pleFecha(a.fecha), 14: '01/01/0001', 15: pleFecha(a.fecha), 16: pleTxt(a.glosa), 18: d.debe.toFixed(2), 19: d.haber.toFixed(2), 21: '1' });
+    }
+    function exportarPLE(formato) {
+        const mes = document.getElementById('pleMes').value, msg = document.getElementById('pleMsg'); msg.style.display = 'block'; msg.className = 'alert alert-error';
+        if (!mes) { msg.innerText = 'Selecciona el mes.'; return; }
+        if (mes.slice(0, 4) !== String(db.ejercicio)) { msg.innerText = `El mes debe pertenecer al ejercicio ${db.ejercicio}.`; return; }
+        numerarPendientes();
+        const periodo = mes.replace('-', '') + '00';
+        const delMes = asEj().filter(a => a.fecha.slice(0, 7) === mes).sort((x, y) => x.fecha.localeCompare(y.fecha) || (x.corr || 0) - (y.corr || 0));
+        const idx = {}; delMes.forEach((a, i) => { idx[a.id] = i + 1; });
+        let lineas = [], libro = '';
+        if (formato === '5.1') { libro = '050100'; delMes.forEach(a => a.detalles.forEach(d => lineas.push(pleAsiento(a, d, idx[a.id], periodo)))); }
+        else if (formato === '6.1') {
+            libro = '060100'; const filas = []; delMes.forEach(a => a.detalles.forEach(d => filas.push({ a, d })));
+            filas.sort((x, y) => x.d.cuenta.localeCompare(y.d.cuenta) || x.a.fecha.localeCompare(y.a.fecha));
+            filas.forEach(({ a, d }) => lineas.push(pleAsiento(a, d, idx[a.id], periodo)));
+        } else {
+            const esC = formato === '8.1'; libro = esC ? '080100' : '140100';
+            delMes.filter(a => a.subdiario.startsWith(esC ? '05' : '08') && !a.extornado && !a.extornoDe).forEach((a, i) => {
+                const sg = a.tipoDoc === '07' ? -1 : 1, f = n => (sg * n).toFixed(2);
+                const base = a.base ?? a.detalles.filter(d => d.cuenta.startsWith(esC ? '60' : '70')).reduce((s, x) => s + (esC ? x.debe - x.haber : x.haber - x.debe), 0);
+                const igv = a.igv ?? a.detalles.filter(d => d.cuenta.startsWith('40')).reduce((s, x) => s + (esC ? x.debe - x.haber : x.haber - x.debe), 0);
+                const total = a.total ?? (base + igv), sn = pleSerieNum(a), ruc = a.ruc || '';
+                const c = { 1: periodo, 2: pleCuo(a), 3: 'M' + String(i + 1).padStart(9, '0'), 4: pleFecha(a.fecha), 6: a.tipoDoc || '01', 7: sn[0] || '0000' };
+                if (esC) { Object.assign(c, { 9: sn[1] || '0', 11: pleTipoDoc(ruc), 12: ruc || '0', 13: pleTxt(pleNombre(ruc, 'PROVEEDOR')), 14: f(base), 15: f(igv), 16: '0.00', 17: '0.00', 18: '0.00', 19: '0.00', 20: '0.00', 21: '0.00', 22: '0.00', 23: '0.00', 24: f(total), 25: a.moneda || 'PEN', 26: a.moneda === 'USD' ? (a.tc || 1).toFixed(3) : '1.000', 42: '1' }); lineas.push(pleLinea(42, c)); }
+                else { Object.assign(c, { 8: sn[1] || '0', 10: pleTipoDoc(ruc), 11: ruc || '0', 12: pleTxt(pleNombre(ruc, 'CLIENTE')), 13: '0.00', 14: f(base), 15: '0.00', 16: f(igv), 17: '0.00', 18: '0.00', 19: '0.00', 20: '0.00', 21: '0.00', 22: '0.00', 23: '0.00', 24: '0.00', 25: f(total), 26: a.moneda || 'PEN', 27: a.moneda === 'USD' ? (a.tc || 1).toFixed(3) : '1.000', 35: '1' }); lineas.push(pleLinea(35, c)); }
+            });
+        }
+        if (!lineas.length) { msg.innerText = `No hay registros para el Formato ${formato} en ${mes}.`; return; }
+        const nombre = `LE${db.ruc}${periodo}${libro}001111.txt`;
+        descargarArchivo(nombre, lineas.join('\r\n'), 'text/plain;charset=utf-8');
+        msg.className = 'alert alert-success'; msg.innerText = `Archivo ${nombre} exportado (${lineas.length} líneas).`;
+        setTimeout(() => msg.style.display = 'none', 4000);
+    }
+
+    // --- PERIODOS, EMPRESAS, BACKUP, EXCEL Y OTROS RENDERS ---
+    function validarPeriodoParaRegistro(fecha) {
+        if (!fecha) return { ok: false, msg: 'Fecha inválida.' };
+        const mes = fecha.slice(0, 7), estado = db.periodos[mes];
+        if (!estado) return { ok: false, msg: `El periodo ${mes} no está aperturado. Ábrelo en EE.FF.` };
+        if (estado === 'CERRADO') return { ok: false, msg: `El periodo ${mes} está cerrado.` };
+        return { ok: true };
+    }
+    function esMesCerrado(fecha) { return fecha ? db.periodos[fecha.slice(0, 7)] === 'CERRADO' : false; }
+    function abrirPeriodo(mesParam) { const mes = mesParam || document.getElementById('mesCierreInput').value; if (!mes) return alert('Selecciona un mes.'); db.periodos[mes] = 'ABIERTO'; db.mesesCerrados = db.mesesCerrados.filter(m => m !== mes); saveDB(); refreshAll(); }
+    function cerrarMes(mesParam) { const mes = mesParam || document.getElementById('mesCierreInput').value; if (!mes) return alert('Selecciona un mes.'); confirmar(`¿Cerrar ${mes}?`, () => { db.periodos[mes] = 'CERRADO'; if (!db.mesesCerrados.includes(mes)) db.mesesCerrados.push(mes); saveDB(); refreshAll(); }); }
+    function reabrirPeriodo(mes) { confirmar(`¿Reabrir ${mes}?`, () => { db.periodos[mes] = 'ABIERTO'; db.mesesCerrados = db.mesesCerrados.filter(m => m !== mes); saveDB(); refreshAll(); }); }
+    function renderPeriodos() {
+        const tb = document.querySelector('#periodosTable tbody'); tb.innerHTML = '';
+        Object.keys(db.periodos).sort().reverse().forEach(m => {
+            const est = db.periodos[m];
+            tb.innerHTML += `<tr><td><strong>${m}</strong></td><td>${est === 'ABIERTO' ? '<span class="badge-active">🔓 ABIERTO</span>' : '<span class="badge-lock">🔒 CERRADO</span>'}</td><td>${est === 'ABIERTO' ? `<button class="btn-del" onclick="cerrarMes('${m}')">Cerrar</button>` : `<button class="btn-use" onclick="reabrirPeriodo('${m}')">Reabrir</button>`}</td></tr>`;
+        });
+    }
+    async function descargarArchivo(nombre, contenido, tipo) {
+        // En Claude (página publicada) se usa la capacidad de descargas; abierto como archivo local, descarga normal.
+        try {
+            if (window.claude && window.claude.use) {
+                const dl = await window.claude.use('downloads');
+                if (dl) { await dl.save({ filename: nombre, data: contenido }); return true; }
+            }
+        } catch (e) { if (e && (e.code === 'declined' || e.code === 'rate_limited')) return false; }
+        const blob = new Blob([contenido], { type: tipo });
+        const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = nombre;
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        return true;
+    }
+    function exportarJSON() {
+        descargarArchivo(`CONCAR_BACKUP_${new Date().toISOString().split('T')[0]}.json`, JSON.stringify(store, null, 2), 'application/json;charset=utf-8');
+    }
+    function importarJSON(event) {
+        const file = event.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            try {
+                const parsed = JSON.parse(e.target.result); if (!parsed || !Array.isArray(parsed.empresas)) throw new Error('JSON inválido.');
+                confirmar(`¿Importar ${parsed.empresas.length} empresa(s)? Reemplazará los datos actuales.`, () => {
+                    try {
+                        store = parsed; store.empresas.forEach(asegurarCamposEmpresa);
+                        db = store.empresas.find(emp => emp.id === store.activeId) || store.empresas[0]; store.activeId = db.id; saveDB();
+                        cargarEmpresaEnFormulario(db, false); document.getElementById('headerSub').innerText = `${db.empresa} | RUC: ${db.ruc} | ${db.ejercicio}`;
+                        actualizarPlanContable(); renderSelectorYListaEmpresas(); refreshAll();
+                    } catch (err2) { alert('Error: ' + err2.message); }
+                });
+            } catch (err) { alert('Error: ' + err.message); } finally { event.target.value = ''; }
+        };
+        reader.readAsText(file);
+    }
+    function renderSelectorYListaEmpresas() {
+        const sel = document.getElementById('activeEmpresaSelect'); sel.innerHTML = '';
+        store.empresas.forEach(e => { const opt = document.createElement('option'); opt.value = e.id; opt.text = `${e.empresa} (${e.ruc})`; if (e.id === db.id) opt.selected = true; sel.appendChild(opt); });
+        const tb = document.querySelector('#empresasListTable tbody'); tb.innerHTML = '';
+        store.empresas.forEach(e => {
+            tb.innerHTML += `<tr><td><strong>${e.empresa}</strong></td><td>${e.ruc}</td><td>${e.ejercicio}</td><td>${e.id === db.id ? '<span class="badge-active">✓ Activa</span> ' : `<button class="btn-use" onclick="cambiarEmpresa('${e.id}')">Usar</button>`}<button class="btn-edit" onclick="editarEmpresa('${e.id}')">Editar</button>${store.empresas.length > 1 ? `<button class="btn-del" onclick="eliminarEmpresa('${e.id}')">Eliminar</button>` : ''}</td></tr>`;
+        });
+    }
+    function cargarEmpresaEnFormulario(emp, esNueva = false) {
+        document.getElementById('editEmpresaId').value = esNueva ? '__NEW__' : emp.id;
+        document.getElementById('empresaNombre').value = esNueva ? '' : emp.empresa;
+        document.getElementById('empresaRuc').value = esNueva ? '' : emp.ruc;
+        document.getElementById('ejercicioFiscal').value = esNueva ? 2026 : emp.ejercicio;
+        document.getElementById('planContableSelect').value = esNueva ? '2019' : emp.planContable;
+        document.getElementById('empFormTitle').innerText = esNueva ? 'Crear Nueva Empresa' : (emp.id === db.id ? 'Datos de la Empresa Activa' : `Editando: ${emp.empresa}`);
+        document.getElementById('btnGuardarEmp').innerText = esNueva ? 'Crear Empresa' : 'Guardar Cambios';
+        document.getElementById('btnCancelarEmp').style.display = (esNueva || emp.id !== db.id) ? 'block' : 'none';
+    }
+    function prepararNuevaEmpresa() { cargarEmpresaEnFormulario(null, true); }
+    function editarEmpresa(id) { const emp = store.empresas.find(e => e.id === id); if (emp) cargarEmpresaEnFormulario(emp, false); }
+    function cancelarEdicionEmpresa() { cargarEmpresaEnFormulario(db, false); }
+    function cambiarEmpresa(id) {
+        const emp = store.empresas.find(e => e.id === id); if (!emp) return;
+        db = emp; store.activeId = db.id; asegurarCamposEmpresa(db); saveDB();
+        cargarEmpresaEnFormulario(db, false); cancelarEdicionCuenta();
+        document.getElementById('headerSub').innerText = `${db.empresa} | RUC: ${db.ruc} | ${db.ejercicio}`;
+        actualizarPlanContable(); renderSelectorYListaEmpresas(); refreshAll();
+    }
+    function eliminarEmpresa(id) {
+        if (store.empresas.length <= 1) return alert('Debe quedar al menos una empresa.');
+        confirmar('¿Eliminar esta empresa y sus datos?', () => {
+            store.empresas = store.empresas.filter(e => e.id !== id);
+            if (store.activeId === id) { db = store.empresas[0]; store.activeId = db.id; asegurarCamposEmpresa(db); }
+            saveDB(); cargarEmpresaEnFormulario(db, false); document.getElementById('headerSub').innerText = `${db.empresa} | RUC: ${db.ruc} | ${db.ejercicio}`;
+            actualizarPlanContable(); renderSelectorYListaEmpresas(); refreshAll();
+        });
+    }
+    function guardarConfiguracion() {
+        const editId = document.getElementById('editEmpresaId').value, nombre = document.getElementById('empresaNombre').value.trim().toUpperCase(), ruc = document.getElementById('empresaRuc').value.trim();
+        const ejercicio = parseInt(document.getElementById('ejercicioFiscal').value, 10) || 2026, plan = document.getElementById('planContableSelect').value;
+        const msg = document.getElementById('configMsg'); msg.style.display = 'block';
+        if (!nombre || !ruc) { msg.className = 'alert alert-error'; msg.innerText = 'Ingresa Razón Social y RUC.'; return; }
+        if (editId === '__NEW__') { const nueva = crearEstructuraEmpresa('emp_' + Date.now(), nombre, ruc, ejercicio, plan); store.empresas.push(nueva); db = nueva; store.activeId = nueva.id; }
+        else { const target = store.empresas.find(e => e.id === editId) || db; target.empresa = nombre; target.ruc = ruc; target.ejercicio = ejercicio; target.planContable = plan; }
+        saveDB(); cargarEmpresaEnFormulario(db, false); document.getElementById('headerSub').innerText = `${db.empresa} | RUC: ${db.ruc} | ${db.ejercicio}`;
+        actualizarPlanContable(); renderSelectorYListaEmpresas(); refreshAll();
+        msg.className = 'alert alert-success'; msg.innerText = '¡Datos guardados!'; setTimeout(() => msg.style.display = 'none', 2500);
+    }
+    function exportarTodoExcel() {
+        const htmlExcel = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><h2>${db.empresa} - RUC: ${db.ruc}</h2><h3>1. Balance de Comprobación</h3>${document.getElementById('bcTable').outerHTML}<h3>2. Estado de Resultados</h3>${document.getElementById('erTable').outerHTML}<h3>3. Balance General</h3>${document.getElementById('esfTable').outerHTML}<h3>4. Flujo de Efectivo</h3>${document.getElementById('flujoTable').outerHTML}<h3>5. Cambios en el Patrimonio</h3>${document.getElementById('ecpnTable').outerHTML}<h3>6. Libro Diario</h3>${document.getElementById('ledgerTable').outerHTML}</body></html>`;
+        descargarArchivo(`CONCAR_EEFF_${db.ruc}_${db.ejercicio}.xls`, htmlExcel, 'application/vnd.ms-excel;charset=utf-8');
+    }
+    function switchMain(id) {
+        document.querySelectorAll('.container').forEach(c => c.style.display = 'none');
+        document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+        document.getElementById('main-' + id).style.display = 'block'; document.getElementById('tab-' + id).classList.add('active');
+        refreshAll();
+    }
+    function switchSub(mainId, subId, btn) {
+        const parent = document.getElementById('main-' + mainId);
+        parent.querySelectorAll('.sub-panel').forEach(p => p.style.display = 'none');
+        parent.querySelectorAll('.sub-tabs button').forEach(b => b.classList.remove('active'));
+        document.getElementById(`sub-${mainId}-${subId}`).style.display = 'block'; btn.classList.add('active');
+        refreshAll();
+    }
+    function actualizarPlanContable() {
+        const plan = document.getElementById('planContableSelect').value;
+        if (document.getElementById('editEmpresaId').value !== '__NEW__') { db.planContable = plan; saveDB(); }
+        document.getElementById('planBadge').innerText = 'PCGE ' + db.planContable; renderPlanCuentas();
+    }
+    function renderMayor() {
+        const cont = document.getElementById('mayorContainer'); cont.innerHTML = ''; const cuentas = {};
+        asEj().forEach(a => a.detalles.forEach(d => { (cuentas[d.cuenta] = cuentas[d.cuenta] || []).push({ fecha: a.fecha, glosa: a.glosa, debe: d.debe, haber: d.haber }); }));
+        Object.keys(cuentas).sort().forEach(cta => {
+            let sd = 0, sh = 0, rows = '';
+            cuentas[cta].forEach(m => { sd += m.debe; sh += m.haber; rows += `<tr><td>${m.fecha}</td><td>${m.glosa}</td><td class="num">${m.debe.toFixed(2)}</td><td class="num">${m.haber.toFixed(2)}</td></tr>`; });
+            cont.innerHTML += `<div class="card"><strong>Cuenta ${cta}</strong><table><thead><tr><th>Fecha</th><th>Glosa</th><th>Debe</th><th>Haber</th></tr></thead><tbody>${rows}</tbody><tfoot><tr class="total-row"><td colspan="2">TOTALES (Saldo: S/ ${(sd-sh).toFixed(2)})</td><td class="num">${sd.toFixed(2)}</td><td class="num">${sh.toFixed(2)}</td></tr></tfoot></table></div>`;
+        });
+    }
+    function renderComprasVentas() {
+        const cBody = document.querySelector('#comprasTable tbody'), cFoot = document.querySelector('#comprasTable tfoot'), vBody = document.querySelector('#ventasTable tbody'), vFoot = document.querySelector('#ventasTable tfoot');
+        cBody.innerHTML = ''; vBody.innerHTML = ''; let cb=0, ci=0, ct=0, vb=0, vi=0, vt=0;
+        asEj().forEach(a => {
+            if (a.subdiario.startsWith('05')) {
+                const base = a.detalles.filter(d => d.cuenta.startsWith('6') && !d.cuenta.startsWith('61') && !d.cuenta.startsWith('69')).reduce((s,x)=>s+(x.debe-x.haber),0);
+                const igv = a.detalles.filter(d => d.cuenta.startsWith('40')).reduce((s,x)=>s+(x.debe-x.haber),0), tot = base + igv;
+                cb+=base; ci+=igv; ct+=tot; cBody.innerHTML += `<tr><td>${a.fecha}</td><td>${a.glosa}</td><td class="num">${base.toFixed(2)}</td><td class="num">${igv.toFixed(2)}</td><td class="num">${tot.toFixed(2)}</td></tr>`;
+            }
+            if (a.subdiario.startsWith('08')) {
+                const base = a.detalles.filter(d => d.cuenta.startsWith('70')).reduce((s,x)=>s+(x.haber-x.debe),0);
+                const igv = a.detalles.filter(d => d.cuenta.startsWith('40')).reduce((s,x)=>s+(x.haber-x.debe),0), tot = base + igv;
+                vb+=base; vi+=igv; vt+=tot; vBody.innerHTML += `<tr><td>${a.fecha}</td><td>${a.glosa}</td><td class="num">${base.toFixed(2)}</td><td class="num">${igv.toFixed(2)}</td><td class="num">${tot.toFixed(2)}</td></tr>`;
+            }
+        });
+        cFoot.innerHTML = `<tr class="total-row"><td colspan="2">TOTALES COMPRAS</td><td class="num">${cb.toFixed(2)}</td><td class="num">${ci.toFixed(2)}</td><td class="num">${ct.toFixed(2)}</td></tr>`;
+        vFoot.innerHTML = `<tr class="total-row"><td colspan="2">TOTALES VENTAS</td><td class="num">${vb.toFixed(2)}</td><td class="num">${vi.toFixed(2)}</td><td class="num">${vt.toFixed(2)}</td></tr>`;
+    }
+    function renderCxCxP() {
+        const tb = document.querySelector('#cxcxpTable tbody'); tb.innerHTML = ''; let cxc = 0, cxp = 0;
+        asEj().forEach(a => a.detalles.forEach(d => {
+            if (d.cuenta.startsWith('12') || d.cuenta.startsWith('42')) {
+                if (d.cuenta.startsWith('12')) cxc += (d.debe - d.haber);
+                if (d.cuenta.startsWith('42')) cxp += (d.haber - d.debe);
+                tb.innerHTML += `<tr><td>${a.fecha}</td><td><strong>${d.cuenta}</strong></td><td>${a.glosa}</td><td class="num">${d.debe.toFixed(2)}</td><td class="num">${d.haber.toFixed(2)}</td></tr>`;
+            }
+        }));
+        document.getElementById('totCxC').innerText = `S/ ${cxc.toFixed(2)}`; document.getElementById('totCxP').innerText = `S/ ${cxp.toFixed(2)}`;
+    }
+
+    function refreshAll() {
+        renderPlanCuentas(); renderAnexos(); renderTC(); renderCC(); renderBK(); renderPeriodos();
+        renderDiario(); renderMayor(); renderComprasVentas(); renderCajaBancos();
+        renderEEFF(); renderCxCxP(); renderPlanilla(); renderActivos(); renderKardex();
+        renderTrib(); renderConsig(); renderCostos();
+    }
+
+    window.onload = () => {
+        const hoy = new Date().toISOString().split('T')[0], mes = hoy.slice(0, 7);
+        cargarEmpresaEnFormulario(db, false);
+        document.getElementById('headerSub').innerText = `${db.empresa} | RUC: ${db.ruc} | ${db.ejercicio}`;
+        ['fechaOp','cvFecha','afFecha','tbFecha','tcFecha','cgFecha'].forEach(id => { const el = document.getElementById(id); if (el) el.value = hoy; });
+        ['mesCierreInput','pleMes','cbMes','plMes','pgMes','depMes','dcMes','coMes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = mes; });
+        initMoneda(); tbCambioTipo(); calcularPlanilla(); actualizarSubdiario();
+        actualizarPlanContable(); renderSelectorYListaEmpresas(); refreshAll();
+    };
+</script>
+</body>
+</html>
